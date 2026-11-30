@@ -1,0 +1,57 @@
+{
+  "result": "partial import",
+  "route": "/",
+  "layouts": [
+    "desktop",
+    "phone"
+  ],
+  "verified": [
+    "opening skip and press-and-hold",
+    "phone navigation opening and section selection",
+    "menu category filtering",
+    "cart addition and quantity adjustment",
+    "store selection and delivery fields",
+    "WhatsApp message preview and correct destination URL",
+    "page scrolling and loaded section media",
+    "existing route test",
+    "build OK"
+  ],
+  "remaining": [
+    {
+      "item": "sound controls",
+      "status": "not restored",
+      "reason": "Source sound implementation was not captured."
+    },
+    {
+      "item": "map pin selection",
+      "status": "not restored",
+      "reason": "Source pin interactions were not captured; store Maps links are preserved."
+    },
+    {
+      "item": "canvas particles",
+      "status": "static fallback",
+      "reason": "Captured desktop and phone particle images remain static."
+    },
+    {
+      "item": "combo horizontal scroll and ingredient reveals",
+      "status": "normal-flow replacement",
+      "reason": "Both captured combo panels are readable in source order rather than pinned horizontally."
+    },
+    {
+      "item": "delivery scroll-driven bag rotation and step highlighting",
+      "status": "static state",
+      "reason": "The captured bag pose and initial highlighted step remain."
+    },
+    {
+      "item": "phone menu social icons",
+      "status": "visual difference",
+      "reason": "External destinations are preserved with text links rather than source icons."
+    },
+    {
+      "item": "WhatsApp order sending",
+      "status": "not submitted",
+      "reason": "Destination and generated message verified without sending a real order."
+    }
+  ],
+  "assets": "All downloaded JPEG files passed image integrity checks; unloaded offscreen carousel copies are lazy-loaded, not corrupt files."
+}
