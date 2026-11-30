@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Menu as MenuIcon, ShoppingBag } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { scrollToId } from "@/lib/scroll";
+import { SoundToggle } from "./SoundToggle";
+import { MobileMenu } from "./MobileMenu";
+
+export const NAV_LINKS = [
+  { id: "combos", label: "Combos" },
+  { id: "menu", label: "Menu" },
+  { id: "lojas", label: "Lojas" },
+  { id: "delivery", label: "Delivery" },
+  { id: "halal", label: "Halal" },
+  { id: "social", label: "Social" },
+];
+
+function CartButton() {
+  const { count, bump, setOpen } = useCart();
+  return (
+    <button
+      type="button"
+      data-cart-target
+      data-testid="cart-drawer-trigger"
+      onClick={() => setOpen(true)}
+      aria-label={`Abrir pedido (${count} itens)`}
+      className="relative grid h-11 w-11 place-items-center rounded-full bg-alitas-yellow text-asphalt transition-transform hover:scale-105"
+    >
+      <motion.span key={bump} initial={bump ? { scale: 1.6, rotate: -18 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 420, damping: 12 }}>
+        <ShoppingBag className="h-5 w-5" />
+      </motion.span>
+      {count > 0 && (
+        <motion.span
+          key={`c-${count}`}
+          data-testid="cart-count-badge"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          className="absolute -right-1.5 -top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-alitas-red px-1.5 font-mono text-xs font-bold text-white ring-2 ring-asphalt"
+        >
+          {count}
+        </motion.span>
+      )}
+    </button>
+  );
+}
+
+export default function Nav({ menuOpen, setMenuOpen }) {
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const on = () => setSolid(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+
+  const go = (id) => {
+    setMenuOpen(false);
+    scrollToId(id);
+  };
+
+  return (
+    <header
+      data-testid="site-header"
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
+        solid ? "border-b border-white/10 bg-asphalt/80 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
+      }`}
+    >
+      <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
+        <button type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="shrink-0">
+          <img src="/assets/logo.png" alt="Alitas — Las Mejores Alitas Picantes" className="h-9 w-auto sm:h-12" />
+        </button>
+        <ul className="hidden items-center gap-1 lg:flex">
+          {NAV_LINKS.map((l) => (
+            <li key={l.id}>
+              <button
+                type="button"
+                data-testid={`nav-link-${l.id}`}
+                onClick={() => go(l.id)}
+                className="group relative px-3 py-2 font-display text-lg font-bold uppercase tracking-[0.12em] text-zinc-200 transition-colors hover:text-alitas-yellow xl:px-4"
+              >
+                {l.label}
+                <span className="absolute inset-x-3 bottom-1 h-[2px] origin-left scale-x-0 bg-alitas-red transition-transform duration-300 group-hover:scale-x-100" />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-2">
+          <SoundToggle />
+          <CartButton />
+          <button
+            type="button"
+            data-testid="nav-mobile-menu-button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Abrir menu"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white lg:hidden"
+          >
+            <MenuIcon className="h-5 w-5" />
+          </button>
+        </div>
+      </nav>
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} go={go} links={NAV_LINKS} />
+    </header>
+  );
+}
