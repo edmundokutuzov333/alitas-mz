@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
-import { useEffect } from "react";
+import { useEffect, useState, useRef, createContext, useContext, type MouseEvent } from "react";
 import { useSyncExternalStore } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?raw";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "ALITAS · Las Mejores Alitas Picantes | Maputo \u0026 Matola" }] }),
-  staticData: { importedDocument: { html: { "className": "lenis lenis-stopped", "lang": "pt", "style": { overflow: "hidden" } }, body: { "data-site-import-responsive-incomplete": "class-range-budget", "data-site-import-source-popup": "blocking" } } },
+  head: () => ({ meta: [{ title: "ALITAS · Las Mejores Alitas Picantes | Maputo & Matola" }, {name:"description",content:"Alitas, burgers, burritos e combos em Maputo e Matola. Monta o teu pedido e envia à loja pelo WhatsApp."}, {property:"og:title",content:"ALITAS · Maputo & Matola"}, {property:"og:description",content:"Las mejores alitas picantes. Menu, combos e delivery em Maputo e Matola."}, {property:"og:type",content:"website"}, {name:"twitter:card",content:"summary_large_image"}] }),
+  staticData: { importedDocument: { html: { "lang": "pt" }, body: { "data-site-import-responsive-incomplete": "class-range-budget", "data-site-import-source-popup": "blocking" } } },
   component: Index,
 });
 
@@ -14,12 +14,51 @@ function Index() {
   const importedViewportWidth = useSyncExternalStore(subscribeMobile, () => window.innerWidth, () => 1440);
   const isMobile = importedViewportWidth <= 767;
   useImportedLayout();
+  const [ignition, setIgnition] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [items, setItems] = useState<Record<string, number>>({});
+  const [category, setCategory] = useState("Tudo");
+  const [heat, setHeat] = useState(0);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const close = () => {setMenuOpen(false); setCartOpen(false); previousFocus.current?.focus();};
+  const stopHeat = () => {if(timer.current) clearInterval(timer.current); timer.current = null;};
+  const startHeat = () => {stopHeat(); timer.current = setInterval(() => setHeat(v => Math.min(1,v + .04)), 60);};
+  useEffect(() => {if(heat >= 1) {stopHeat(); setIgnition(false);}}, [heat]);
+  useEffect(() => {
+    const old = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = ignition || menuOpen || cartOpen ? "hidden" : "";
+    const key = (e: KeyboardEvent) => {if(e.key === "Escape") close(); if(ignition && e.code === "Space") {e.preventDefault(); if(!e.repeat) startHeat();}};
+    const up = (e: KeyboardEvent) => {if(e.code === "Space") stopHeat();};
+    window.addEventListener("keydown",key); window.addEventListener("keyup",up);
+    if(menuOpen || cartOpen) requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-import-panel] button')?.focus());
+    return () => {document.documentElement.style.overflow = old;window.removeEventListener("keydown",key);window.removeEventListener("keyup",up);stopHeat();};
+  },[ignition,menuOpen,cartOpen]);
+  const go = (id: string) => {close(); setTimeout(() => document.getElementById(id)?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}), 20);};
+  const add = (name: string) => {setItems(v => ({...v,[name]:(v[name] ?? 0)+1}));};
+  const click = (e: MouseEvent<HTMLDivElement>) => {
+    if(!(e.target instanceof Element)) return;
+    const button = e.target.closest('button'); if(!button || button.closest('[data-import-panel]')) return;
+    const label = button.getAttribute('aria-label') ?? ''; const text = button.textContent?.trim() ?? '';
+    if(text.startsWith('SALTAR')) {setIgnition(false);return;}
+    if(text.includes('Repetir a ignição')) {setHeat(0);setIgnition(true);window.scrollTo(0,0);return;}
+    if(label === 'Abrir menu') {previousFocus.current=button;setMenuOpen(true);return;}
+    if(label.startsWith('Abrir pedido')) {previousFocus.current=button;setCartOpen(true);return;}
+    if(label === 'Voltar ao início' || text.includes('Voltar ao topo')) {go('top');return;}
+    if(button.getAttribute('role') === 'tab') {setCategory(text);return;}
+    if(text.includes('Ver o menu')) {go('menu');return;}
+    if(text.includes('Pedir agora') || text.includes('lojas abertas')) {go('lojas');return;}
+    if(text.includes('Começar o pedido')) {go('menu');return;}
+    if(text.includes('Adicionar')) {const a=button.closest('article'); const name=a?.querySelector('h3')?.textContent ?? a?.querySelector('h2')?.textContent?.replace(/\s+/g,' ').trim(); if(name) add(name);return;}
+    if(button.closest('nav')) {go(text.toLowerCase());}
+  };
   return (
-    <>
+    <PageContext.Provider value={{category, count:Object.values(items).reduce((a,b)=>a+b,0)}}>
       <style>{capturedCSS}</style>
-      <div id="root">
+      <div id="root" className={ignition ? "alitas-app" : "alitas-app ignited"} onClick={click}>
         <div className="[min-height:100vh]">
-          <div className={"ignition fixed inset-0 z-[100] select-none overflow-hidden \x62g-asphalt text-white [&]:touch-none"} style={{ opacity: "1", "--heat": "0.0000" } as CSSProperties} role="dialog" aria-modal="true" aria-label="Abertura do site Alitas">
+          {ignition && <div className={"ignition fixed inset-0 z-[100] select-none overflow-hidden \x62g-asphalt text-white [&]:touch-none"} style={{ opacity: "1", "--heat": heat } as CSSProperties} role="dialog" aria-modal="true" aria-label="Abertura do site Alitas">
             <div className="asphalt-tex absolute inset-0" aria-hidden="true" />
             <div className="ign-glow absolute inset-0" aria-hidden="true" />
             <picture style={{ display: "contents" }}>
@@ -99,7 +138,7 @@ function Index() {
                 </svg>
               </div>
               <div className={"mt-6 flex flex-col items-center gap-4 \x73m:\x6dt-7"} style={{ pointerEvents: "auto", opacity: "1", transform: "none" }}>
-                <button className={"relative grid h-36 w-36 select-none place-items-center rounded-full \x6futline-none [\x2dwebkit-touch-callout:\x6eone] \x66ocus-visible:\x72ing-4 \x66ocus-visible:\x72ing-alitas-yellow/\x360 \x73m:\x68-40 \x73m:\x77-40 [&]:touch-none"} type="button" aria-label="Segura para acender o site">
+                <button className={"relative grid h-36 w-36 select-none place-items-center rounded-full \x6futline-none [\x2dwebkit-touch-callout:\x6eone] \x66ocus-visible:\x72ing-4 \x66ocus-visible:\x72ing-alitas-yellow/\x360 \x73m:\x68-40 \x73m:\x77-40 [&]:touch-none"} type="button" onPointerDown={startHeat} onPointerUp={stopHeat} onPointerLeave={stopHeat} aria-label="Segura para acender o site">
                   <span className={"ign-pulse absolute inset-0 rounded-full \x62order-2 \x62order-alitas-yellow/\x360"} aria-hidden="true" />
                   <span className={"ign-core absolute inset-2 rounded-full \x62order \x62order-white/\x310 \x62g-asphalt-2"} aria-hidden="true" />
                   <svg className={"absolute inset-0 \x2drotate-90"} viewBox="0 0 100 100" aria-hidden="true">
@@ -137,13 +176,14 @@ function Index() {
                   <span className={"rounded-full \x62order \x70x-3 \x70y-1 transition-colors \x64uration-300 \x62order-white/\x315 text-zinc-400"}>SUAVE</span>
                   <span className={"rounded-full \x62order \x70x-3 \x70y-1 transition-colors \x64uration-300 \x62order-white/\x315 text-zinc-400"}>PICANTE</span>
                   <span className={"rounded-full \x62order \x70x-3 \x70y-1 transition-colors \x64uration-300 \x62order-white/\x315 text-zinc-400"}>TXONADO$</span>
-                  <span className="ml-1 tabular-nums text-zinc-300"><span>000</span>%</span>
+                  <span className="ml-1 tabular-nums text-zinc-300"><span>{Math.round(heat*100).toString().padStart(3,"0")}</span>%</span>
                 </div>
                 <p className={"hidden \x74ext-xs text-zinc-400 \x73m:\x62lock"}>Mantém o botão pressionado — ou segura a tecla espaço.</p>
               </div>
             </div>
             <p className={"absolute \x69nset-x-0 bottom-4 z-10 text-center \x66ont-mono \x74ext-xs text-zinc-400 [@\x6dedia(\x6dax-height:\x3820px)]:\x68idden [letter-spacing:0.2em]"}>★ CERTIFICADO HALAL ★ DELIVERY ON ★</p>
           </div>
+          }
           <div className="grain" aria-hidden="true" />
           <ImportedHeader />
           <main>
@@ -292,24 +332,20 @@ function Index() {
           <section aria-label="Notifications alt+T" tabIndex={-1} aria-live="polite" aria-relevant="additions text" aria-atomic="false" />
         </div>
       </div>
-      <div className={"[&]:text-left [letter-spacing:normal] [&]:normal-case"} style={{ position: "fixed", left: "50%", bottom: "16px", transform: "translateX(-50%)", zIndex: "2147483647", boxSizing: "border-box", width: "max-content", maxWidth: "calc(100% - 24px)", display: "flex", alignItems: "center", gap: "24px", margin: "0px", padding: "8px 8px 8px 16px", border: "0px", borderRadius: "12px", background: "rgb(24, 24, 26)", color: "rgb(255, 255, 255)", font: "500 14px / 24px Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif" } as CSSProperties} id="emergent-wake-servers" role="status" data-site-import-responsive="1435">
-        <svg style={{ display: "block", flexShrink: "0", width: "24px", height: "24px", color: "rgb(255, 255, 255)" }} width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path fill="currentColor" d="M20 18C21.1 18 22 17.1 22 16V6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V16C2 17.1 2.9 18 4 18H0V20H24V18H20ZM4 6H20V16H4V6Z" />
-        </svg>
-        <p className="[min-width:0px]" style={{ margin: "0px", padding: "0px", color: "rgb(255, 255, 255)", font: "inherit", whiteSpace: "nowrap" } as CSSProperties}>
-          <span data-w="">You’re viewing a static preview. Resume to interact with the website.</span>
-          <span data-n="">You’re viewing a static preview. Resume to interact.</span>
-        </p>
-        <a className={"[&]:justify-center [&]:whitespace-nowrap"} style={{ display: "inline-flex", alignItems: "center", flexShrink: "0", boxSizing: "border-box", margin: "0px", padding: "6px 20px", border: "0px", borderRadius: "8px", background: "rgb(255, 255, 255)", color: "rgb(0, 0, 0)", textDecoration: "none", font: "600 14px / 20px Brockmann, Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif" } as CSSProperties} href="https://app.emergent.sh/open/alitas-mz">
-          <span data-w="">Resume Preview</span>
-          <span data-n="">Resume</span>
-        </a>
-      </div>
-    </>
+      {menuOpen && <div data-import-panel role="dialog" aria-modal="true" aria-label="Menu principal" className="alitas-mobile-panel">
+        <div className="alitas-panel-heading"><img src="/site-assets/266ee16397469284.png" alt="Alitas"/><button type="button" aria-label="Fechar menu" onClick={close}>×</button></div>
+        <ul>{['Combos','Menu','Lojas','Delivery','Halal','Social'].map(label=><li key={label}><button type="button" onClick={()=>go(label.toLowerCase())}>★ {label}</button></li>)}</ul>
+        <div className="alitas-panel-social">{['https://www.instagram.com/alitasmz/','https://www.instagram.com/alitas.jardim/?g=5','https://www.instagram.com/alitas_matola/?g=5','https://www.instagram.com/alitas.desserts/?g=5','https://www.facebook.com/AlitasMoz/','https://www.tiktok.com/@alitasmz','https://youtube.com/channel/UCOmOlICheZX5CnkUxJWINRA'].map((url,i)=><a key={url} href={url} target="_blank" rel="noopener noreferrer">{['@alitasmz','@alitas.jardim','@alitas_matola','@alitas.desserts','Facebook','TikTok','YouTube'][i]}</a>)}</div>
+      </div>}
+      {cartOpen && <ImportedCart items={items} setItems={setItems} close={close} browse={()=>go('menu')}/>}
+      {!ignition && !menuOpen && !cartOpen && <div className="alitas-mobile-dock"><button type="button" onClick={()=>go('menu')}>Menu</button><button type="button" onClick={()=>setCartOpen(true)}>Pedido {Object.values(items).reduce((a,b)=>a+b,0) || ''}</button></div>}
+
+    </PageContext.Provider>
   );
 }
 
 function ImportedHeader() {
+  const {count}=useContext(PageContext);
   return (
     <header className={"fixed \x69nset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] \x64uration-500 \x62order-b \x62order-transparent \x62g-transparent"} data-site-import-scroll-header={"{\"desktop\":{\"added\":[\"border-white/10\",\"bg-asphalt/80\",\"backdrop-blur-xl\"],\"removed\":[\"border-transparent\",\"bg-transparent\"],\"threshold\":648},\"mobile\":{\"added\":[\"border-white/10\",\"bg-asphalt/80\",\"backdrop-blur-xl\"],\"removed\":[\"border-transparent\",\"bg-transparent\"],\"threshold\":633}}"}>
       <nav className={"\x6dx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 \x70x-4 \x73m:\x68-20 \x73m:\x70x-8"} aria-label="Principal">
@@ -344,7 +380,7 @@ function ImportedHeader() {
               <line x1="16" x2="22" y1="9" y2="15" />
             </svg>
           </button>
-          <button className={"relative grid h-11 w-11 place-items-center rounded-full \x62g-alitas-yellow text-asphalt transition-transform \x68over:\x73cale-105"} type="button" aria-label="Abrir pedido (0 itens)">
+          <button className={"relative grid h-11 w-11 place-items-center rounded-full \x62g-alitas-yellow text-asphalt transition-transform \x68over:\x73cale-105"} type="button" aria-label={`Abrir pedido (${count} itens)`}>
             <span style={{ transform: "none" }}>
               <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -437,26 +473,26 @@ function ImportedSectionLasMejoresAlitasPicantes() {
       </picture>
       <div className={"relative z-10 \x6dx-auto grid max-w-[1440px] grid-cols-1 items-center gap-14 \x70x-5 \x73m:\x70x-8 \x6cg:\x67rid-cols-12 \x6cg:\x67ap-8"}>
         <div className={"\x6cg:\x63ol-span-7"} style={{ transform: "none" }}>
-          <div className={"mb-5 flex items-center gap-3 \x66ont-mono \x74ext-xs \x74racking-[\x30.\x33em] text-zinc-300"} style={{ opacity: "0", transform: "translateY(24px)" }}><svg className="h-4 w-3 text-alitas-red" viewBox="0 0 24 36" aria-hidden="true"><polygon points="15,0 2,20 11,20 7,36 22,13 13,13 18,0" fill="currentColor" /></svg> MAPUTO · MATOLA · CERTIFICADO HALAL</div>
+          <div className={"mb-5 flex items-center gap-3 \x66ont-mono \x74ext-xs \x74racking-[\x30.\x33em] text-zinc-300"} style={{ opacity: "1", transform: "none" }}><svg className="h-4 w-3 text-alitas-red" viewBox="0 0 24 36" aria-hidden="true"><polygon points="15,0 2,20 11,20 7,36 22,13 13,13 18,0" fill="currentColor" /></svg> MAPUTO · MATOLA · CERTIFICADO HALAL</div>
           <h1 className={"\x66ont-display \x66ont-black uppercase italic \x6ceading-[\x30.\x384]"} aria-label="Las Mejores Alitas Picantes">
             <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <span className="block text-[clamp(2.4rem,9vw,4.8rem)] text-alitas-yellow [letter-spacing:0.04em]" style={{ transform: "translateY(110%) rotate(3deg)" }}>Las Mejores</span>
+              <span className="block text-[clamp(2.4rem,9vw,4.8rem)] text-alitas-yellow [letter-spacing:0.04em]" style={{ transform: "none" }}>Las Mejores</span>
             </span>
             <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <span className={"block chrome-shine pr-[0.05em] text-[clamp(6rem,30vw,14rem)] not-italic \x6cg:\x74ext-[\x6din(\x316vw,\x315rem)] [filter:drop-shadow(rgb(230,38,31)_0px_3px_0px)_drop-shadow(rgb(13,12,12)_0px_6px_0px)_drop-shadow(rgba(0,0,0,0.55)_0px_18px_28px)] [letter-spacing:-0.01em]"} style={{ transform: "translateY(110%) rotate(3deg)" }}>Alitas</span>
+              <span className={"block chrome-shine pr-[0.05em] text-[clamp(6rem,30vw,14rem)] not-italic \x6cg:\x74ext-[\x6din(\x316vw,\x315rem)] [filter:drop-shadow(rgb(230,38,31)_0px_3px_0px)_drop-shadow(rgb(13,12,12)_0px_6px_0px)_drop-shadow(rgba(0,0,0,0.55)_0px_18px_28px)] [letter-spacing:-0.01em]"} style={{ transform: "none" }}>Alitas</span>
             </span>
             <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-              <span className="block text-[clamp(3rem,13vw,7rem)] text-alitas-red" style={{ transform: "translateY(110%) rotate(3deg)" }}>Picantes</span>
+              <span className="block text-[clamp(3rem,13vw,7rem)] text-alitas-red" style={{ transform: "none" }}>Picantes</span>
             </span>
           </h1>
-          <div style={{ opacity: "0", transform: "translateY(24px)" }}>
+          <div style={{ opacity: "1", transform: "none" }}>
             <p className={"mt-7 \x74ext-base text-zinc-300 \x73m:\x74ext-lg [max-width:36rem]"}>Alitas, burgers, burritos e combos com fogo a sério. Escolhe, monta o teu pedido e envia direto para a loja pelo WhatsApp — <span className={"\x66ont-semibold text-white"}>Delivery ON.</span></p>
           </div>
-          <div className={"mt-8 flex flex-col gap-3 \x73m:\x66lex-row [@media(min-width:640px)]:flex-wrap"} style={{ opacity: "0", transform: "translateY(24px)" }}>
+          <div className={"mt-8 flex flex-col gap-3 \x73m:\x66lex-row [@media(min-width:640px)]:flex-wrap"} style={{ opacity: "1", transform: "none" }}>
             <button className={"btn-fire w-full \x73m:\x77-auto"} style={{ transform: "none" }} type="button" tabIndex={0}><svg className="h-5 w-4 text-alitas-yellow" viewBox="0 0 24 36" aria-hidden="true"><polygon points="15,0 2,20 11,20 7,36 22,13 13,13 18,0" fill="currentColor" /></svg> Pedir agora · Delivery ON</button>
             <button className={"btn-ghost w-full \x73m:\x77-auto [&]:justify-center"} style={{ transform: "none" }} type="button" tabIndex={0}>Ver o menu <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m7 7 10 10" /><path d="M17 7v10H7" /></svg></button>
           </div>
-          <div className="mt-6" style={{ opacity: "0", transform: "translateY(24px)" }}>
+          <div className="mt-6" style={{ opacity: "1", transform: "none" }}>
             <button className={"group inline-flex max-w-full items-center gap-x-3 gap-y-1 rounded-full \x62order \x62order-white/\x315 \x62g-white/\x35 \x70x-4 \x70y-2.\x35 \x62ackdrop-blur transition-colors \x68over:\x62order-alitas-yellow [&]:flex-wrap [&]:text-left"} type="button">
               <span className="relative flex h-3 w-3 shrink-0">
                 <span className={"absolute inline-flex h-full w-full \x61nimate-ping rounded-full \x62g-alitas-yellow opacity-75"} />
@@ -468,7 +504,7 @@ function ImportedSectionLasMejoresAlitasPicantes() {
           </div>
         </div>
         <div className={"\x6cg:\x63ol-span-5"} style={{ transform: "none" }}>
-          <div className={"relative \x6dx-auto w-full max-w-[460px] \x6cg:\x6dax-w-[\x3500px] [perspective:1200px]"} style={{ opacity: "0", transform: "translateY(70px) rotate(6deg)" }}>
+          <div className={"relative \x6dx-auto w-full max-w-[460px] \x6cg:\x6dax-w-[\x3500px] [perspective:1200px]"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative [&]:aspect-[4/5]"} style={{ transformStyle: "preserve-3d", transform: "none" } as CSSProperties}>
               <div className={"absolute inset-0 rounded-[2rem] \x62g-alitas-yellow"} style={{ transform: "translateZ(-70px) rotate(-7deg) scale(0.98)" }} aria-hidden="true">
                 <span className={"absolute -left-2 top-1/2 \x6frigin-left \x2dtranslate-y-1/\x32 \x2drotate-90 whitespace-nowrap \x66ont-display \x74ext-2xl \x66ont-black italic \x74racking-[\x30.\x33em] text-asphalt"}>DELIVERY ON ★ DELIVERY ON</span>
@@ -499,7 +535,7 @@ function ImportedSectionLasMejoresAlitasPicantes() {
           </div>
         </div>
       </div>
-      <div className={"absolute bottom-6 left-1/2 hidden \x2dtranslate-x-1/\x32 flex-col items-center gap-2 \x66ont-mono \x74ext-xs \x74racking-[\x30.\x33em] text-zinc-400 \x6cg:\x66lex"} style={{ opacity: "0" }} aria-hidden="true">DESCE · O FOGO CONTINUA<span className={"relative h-10 w-px overflow-hidden \x62g-white/\x315"}><span className={"absolute \x69nset-x-0 top-0 h-1/2 \x62g-alitas-yellow"} style={{ transform: "translateY(172.648%)" }} /></span></div>
+      <div className={"absolute bottom-6 left-1/2 hidden \x2dtranslate-x-1/\x32 flex-col items-center gap-2 \x66ont-mono \x74ext-xs \x74racking-[\x30.\x33em] text-zinc-400 \x6cg:\x66lex"} style={{ opacity: "1" }} aria-hidden="true">DESCE · O FOGO CONTINUA<span className={"relative h-10 w-px overflow-hidden \x62g-white/\x315"}><span className={"absolute \x69nset-x-0 top-0 h-1/2 \x62g-alitas-yellow"} style={{ transform: "translateY(172.648%)" }} /></span></div>
     </section>
   );
 }
@@ -778,9 +814,9 @@ function ImportedSectionLasMejoresAlitasPicantes2() {
 function ImportedSectionCombosEmDestaque() {
   return (
     <section className="relative" id="combos" aria-label="Combos em destaque">
-      <div className="relative" style={{ height: "300vh" }}>
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <div className="flex h-full w-max" style={{ transform: "none" }}>
+      <div className="alitas-combo-flow">
+        <div className="alitas-combo-inner">
+          <div className="alitas-combo-panels">
             <article className={"relative overflow-hidden \x62g-alitas-red h-full w-screen shrink-0"}>
               <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <polygon points="0,0 34,0 0,46" fill="#0D0C0C" opacity="0.9" />
@@ -803,7 +839,7 @@ function ImportedSectionCombosEmDestaque() {
                   </ul>
                   <div className={"mt-7 flex items-center gap-4 [&]:flex-wrap"}>
                     <div className={"inline-flex items-baseline gap-2 rounded-2xl \x70x-6 \x70y-2 \x66ont-display \x66ont-black italic \x62g-asphalt text-alitas-cream"}>
-                      <span className={"\x74ext-6xl tabular-nums \x73m:\x74ext-7xl"}>0</span>
+                      <span className={"\x74ext-6xl tabular-nums \x73m:\x74ext-7xl"}>990</span>
                       <span className={"\x74ext-3xl text-alitas-yellow"}>MT</span>
                     </div>
                     <button className={"btn-dark [&]:justify-center"} style={{ transform: "none" }} type="button" tabIndex={0}><svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Adicionar ao pedido</button>
@@ -863,7 +899,7 @@ function ImportedSectionCombosEmDestaque() {
                   </ul>
                   <div className={"mt-7 flex items-center gap-4 [&]:flex-wrap"}>
                     <div className={"inline-flex items-baseline gap-2 rounded-2xl \x70x-6 \x70y-2 \x66ont-display \x66ont-black italic \x62g-[#\x458590C] text-white"}>
-                      <span className={"\x74ext-6xl tabular-nums \x73m:\x74ext-7xl"}>0</span>
+                      <span className={"\x74ext-6xl tabular-nums \x73m:\x74ext-7xl"}>700</span>
                       <span className={"\x74ext-3xl text-alitas-yellow"}>MT</span>
                     </div>
                     <button className={"btn-dark [&]:justify-center"} style={{ transform: "none" }} type="button" tabIndex={0}><svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Adicionar ao pedido</button>
@@ -915,6 +951,7 @@ function ImportedSectionCombosEmDestaque() {
 }
 
 function ImportedSectionEscolheoTeuFogo() {
+  const {category}=useContext(PageContext);
   return (
     <section className={"relative \x70y-24 \x73m:\x70y-32"} id="menu">
       <div className={"\x6dx-auto max-w-[1440px] \x70x-5 \x73m:\x70x-8"}>
@@ -939,42 +976,42 @@ function ImportedSectionEscolheoTeuFogo() {
         </div>
         <div className={"no-scrollbar \x2dmx-5 mt-10 \x70x-5 \x73m:\x6dx-0 \x73m:\x70x-0 [overflow-x:auto] [scrollbar-width:none]"} data-lenis-prevent-horizontal="true">
           <div className="flex w-max gap-2" role="tablist" aria-label="Categorias do menu">
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-asphalt"} type="button" role="tab" aria-selected="true">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-asphalt"} type="button" role="tab" aria-selected={category === "Tudo"}>
               <span className={"absolute inset-0 rounded-full \x62g-alitas-yellow"} style={{ opacity: "1" }} />
               <span className="relative">Tudo</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Combos"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Combos</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Burgers"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Burgers</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Alitas"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Alitas</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Burritos & Tacos"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Burritos &amp; Tacos</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Twister"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Twister</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Sobremesas"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Sobremesas</span>
             </button>
-            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected="false">
+            <button className={"relative h-12 whitespace-nowrap rounded-full \x70x-5 \x66ont-display \x74ext-lg \x66ont-extrabold uppercase italic \x74racking-wide transition-colors text-zinc-200 \x68over:\x74ext-alitas-yellow"} type="button" role="tab" aria-selected={category === "Bebidas & Extras"}>
               <span className={"absolute inset-0 rounded-full \x62order \x62order-white/\x315"} aria-hidden="true" />
               <span className="relative">Bebidas &amp; Extras</span>
             </button>
           </div>
         </div>
         <div className={"mt-10 grid grid-cols-1 gap-6 \x73m:\x67rid-cols-2 \x6cg:\x67rid-cols-3"}>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Combos"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover [object-position:center_top]"} alt="Cartaz oficial do Mexican Combo do Alitas" loading="lazy" src="/site-assets/769cdee13b19ba32.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1012,7 +1049,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Combos"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover [object-position:center_top]"} alt="Cartaz oficial do Txonado$ mini do Alitas" loading="lazy" src="/site-assets/dc1be6b428b61379.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1050,7 +1087,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Burgers"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Burger alto com queijo" loading="lazy" src="/site-assets/86494018794712e1.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1088,7 +1125,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Burgers"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Burger duplo com queijo derretido" loading="lazy" src="/site-assets/097910556f79afd1.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1126,7 +1163,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Burgers"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Cheeseburger duplo com pickles" loading="lazy" src="/site-assets/cfb19edcea7c3c89.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1164,7 +1201,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Alitas"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Asinhas de frango picantes" loading="lazy" src="/site-assets/7fdd4bff1564ad14.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1202,7 +1239,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Burritos & Tacos"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Burrito cortado ao meio" loading="lazy" src="/site-assets/7d0a341394fe1843.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1240,7 +1277,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Burritos & Tacos"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Tacos com cebola e coentros" loading="lazy" src="/site-assets/bf97d3a004dcc4e3.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1278,7 +1315,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Twister"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Wrap enrolado cortado ao meio" loading="lazy" src="/site-assets/443b66be735e7525.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1316,7 +1353,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Sobremesas"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Brownies de chocolate" loading="lazy" src="/site-assets/5edd4b257bfdac9b.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1336,7 +1373,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Bebidas & Extras"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Garrafa de Coca-Cola" loading="lazy" src="/site-assets/3c1ccf6935235b87.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1356,7 +1393,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Bebidas & Extras"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Garrafa de Coca-Cola" loading="lazy" src="/site-assets/3c1ccf6935235b87.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
@@ -1376,7 +1413,7 @@ function ImportedSectionEscolheoTeuFogo() {
               </div>
             </div>
           </article>
-          <article className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
+          <article hidden={category !== "Tudo" && category !== "Bebidas & Extras"} className={"group relative flex flex-col overflow-hidden rounded-[1.75rem] \x62order \x62order-white/\x310 \x62g-asphalt-2 transition-colors \x64uration-300 \x68over:\x62order-alitas-yellow/\x360"} style={{ opacity: "1", transform: "none" }}>
             <div className={"relative overflow-hidden [&]:aspect-[4/3]"}>
               <img className={"h-full w-full transition-transform \x64uration-700 \x65ase-out \x67roup-hover:\x73cale-110 [&]:object-cover"} alt="Batatas fritas num cesto" loading="lazy" src="/site-assets/f264f92759fd96a1.jpg" />
               <div className={"absolute inset-0 \x62g-gradient-to-t \x66rom-asphalt-2 \x76ia-transparent \x74o-transparent"} aria-hidden="true" />
