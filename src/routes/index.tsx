@@ -2264,3 +2264,38 @@ function subscribeMobile(onChange: () => void) {
   window.addEventListener("resize", onChange);
   return () => window.removeEventListener("resize", onChange);
 }
+
+const PageContext = createContext({category:"Tudo", count:0});
+const prices: Record<string, number> = {"Mexican Combo":990,"Txonado$ mini":700,"Picanha Burger":450,"Mexican Burger":450};
+const orderStores = [{name:"Alitas 1",phone:"258857924173"},{name:"Alitas Delivery",phone:"258847104132"},{name:"Alitas Matola",phone:"258843910408"},{name:"Alitas Jardim",phone:"258845191537"}];
+function ImportedCart({items,setItems,close,browse}:{items:Record<string,number>;setItems: React.Dispatch<React.SetStateAction<Record<string,number>>>;close:()=>void;browse:()=>void}) {
+  const [store,setStore]=useState("");
+  const [mode,setMode]=useState("Entrega");
+  const [name,setName]=useState("");
+  const [bairro,setBairro]=useState("");
+  const [address,setAddress]=useState("");
+  const [notes,setNotes]=useState("");
+  const [preview,setPreview]=useState(false);
+  const panel=useRef<HTMLDivElement>(null);
+  const rows=Object.entries(items).filter(([,qty])=>qty>0);
+  const total=rows.reduce((sum,[name,qty])=>sum+(prices[name] ?? 0)*qty,0);
+  const message=["Olá, Alitas! Quero fazer um pedido.",`Loja: ${store}`,`Tipo: ${mode}`,`Nome: ${name}`,...rows.map(([name,qty])=>`${qty}× ${name} — ${prices[name] ? `${prices[name]*qty} MT` : 'preço a confirmar'}`),`Subtotal confirmado: ${total} MT`,...(mode==='Entrega'?[`Bairro: ${bairro}`,`Morada: ${address}`]:[]),notes ? `Observações: ${notes}` : '',"Preços e disponibilidade confirmados pela loja."].filter(Boolean).join('\n');
+  const selected=orderStores.find(s=>s.name===store);
+  const ready=Boolean(selected && name.trim() && (mode==='Levantamento' || (bairro.trim() && address.trim())));
+  const change=(name:string,delta:number)=>setItems(v=>({...v,[name]:Math.max(0,(v[name] ?? 0)+delta)}));
+  return <div className="alitas-cart-overlay" onClick={close}><div data-import-panel ref={panel} className="alitas-cart" role="dialog" aria-modal="true" aria-labelledby="cart-title" onClick={e=>e.stopPropagation()} onKeyDown={e=>{
+    if(e.key !== 'Tab') return; const elements=Array.from(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,textarea,a[href]') ?? []);const first=elements[0];const last=elements.at(-1);if(e.shiftKey && document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus();}
+  }}>
+    <div className="alitas-cart-heading"><div><h2 id="cart-title">O teu pedido</h2><p>{rows.reduce((n,[,qty])=>n+qty,0)} ITEM · ENVIO PELO WHATSAPP</p></div><button type="button" aria-label="Fechar pedido" onClick={close}>×</button></div>
+    {!rows.length ? <div className="alitas-cart-empty"><h3>Ainda sem fogo?</h3><p>O teu pedido está vazio.</p><button className="btn-fire" type="button" onClick={browse}>Ver o menu</button></div> : <>
+      {rows.map(([name,qty])=><div className="alitas-cart-item" key={name}><div><h3>{name}</h3><p>{prices[name] ? `${prices[name]*qty} MT` : '[preço a confirmar]'}</p></div><div className="alitas-quantity"><button type="button" aria-label={`Menos ${name}`} onClick={()=>change(name,-1)}>−</button><span>{qty}</span><button type="button" aria-label={`Mais ${name}`} onClick={()=>change(name,1)}>+</button></div></div>)}
+      <div className="alitas-cart-total"><span>SUBTOTAL CONFIRMADO</span><strong>{total} MT</strong></div><button type="button" className="chip-link" onClick={()=>setItems({})}>Esvaziar pedido</button>
+      <h3 className="alitas-checkout-title">01 Escolhe a loja</h3><div className="alitas-store-options">{orderStores.map(s=><button type="button" key={s.name} aria-pressed={store===s.name} onClick={()=>setStore(s.name)}><strong>{s.name}</strong><span>{s.name==='Alitas Matola'||s.name==='Alitas Jardim'?'Horário: ver lojas':'Horário a confirmar'}</span></button>)}</div>
+      <h3 className="alitas-checkout-title">02 Como queres receber?</h3><div className="alitas-mode-options">{['Entrega','Levantamento'].map(m=><button type="button" key={m} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m}</button>)}</div>
+      <h3 className="alitas-checkout-title">03 Os teus dados</h3><div className="alitas-checkout-fields"><label>Nome<input value={name} onChange={e=>setName(e.target.value)} placeholder="Como te chamas?"/></label>{mode==='Entrega' && <><label>Bairro<input value={bairro} onChange={e=>setBairro(e.target.value)} placeholder="Ex.: Sommerschield, Machava…"/></label><label>Morada / ponto de referência<input value={address} onChange={e=>setAddress(e.target.value)} placeholder="Rua, número, perto de…"/></label></>}<label>Observações (opcional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Mais picante? Sem cebola? Diz aqui."/></label></div>
+      <details open={preview} onToggle={e=>setPreview(e.currentTarget.open)}><summary>PRÉ-VISUALIZAR MENSAGEM</summary><pre>{message}</pre></details>
+      {ready && selected ? <a className="btn-fire alitas-send" href={`https://wa.me/${selected.phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer">Enviar pedido ↗</a> : <button type="button" className="btn-fire alitas-send" disabled>Enviar pedido</button>}
+      <p className="alitas-checkout-note">Abre o WhatsApp da loja com a mensagem pronta. O pedido só segue quando carregares em enviar.</p>
+    </>}
+  </div></div>;
+}

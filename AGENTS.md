@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported website
+- Keep imported page markup and interaction state in the content route; preserve captured CSS and media separately to retain source fidelity.
+- Keep the WhatsApp order draft in React state; no server or persistent customer data is needed for this external handoff.
