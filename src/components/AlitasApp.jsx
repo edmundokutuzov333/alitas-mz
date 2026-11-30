@@ -20,6 +20,7 @@ import SocialWall from "@/components/sections/SocialWall";
 import CartDrawer from "@/components/cart/CartDrawer";
 import FlyLayer from "@/components/cart/FlyLayer";
 import { BoltDivider } from "@/components/fx/BoltDivider";
+import { CursorGlow, EmberField, Reveal, ScrollProgress } from "@/components/fx/Ambient";
 
 const SEEN_KEY = "alitas_ignited";
 const hasSeenIntro = () => {
@@ -92,19 +93,22 @@ function Site() {
     <div className="App">
       {intro.open && <Ignition key={intro.key} short={intro.short} onDone={finishIntro} />}
       <div className="grain" aria-hidden="true" />
+      <ScrollProgress />
+      <EmberField />
+      <CursorGlow />
       <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <main>
         <Hero ready={ready} />
         <Marquee />
         <Combos />
-        <Menu />
+        <Reveal><Menu /></Reveal>
         <BoltDivider />
-        <Stores />
-        <Delivery />
-        <Halal />
-        <SocialWall />
+        <Reveal><Stores /></Reveal>
+        <Reveal><Delivery /></Reveal>
+        <Reveal><Halal /></Reveal>
+        <Reveal><SocialWall /></Reveal>
       </main>
-      <Footer onReplay={replayIntro} />
+      <Reveal><Footer onReplay={replayIntro} /></Reveal>
       <CartDrawer />
       <FlyLayer />
       <MobileDock />
