@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useState } from "react";
 import { ArrowDown, Plus } from "lucide-react";
@@ -8,6 +8,10 @@ import { StarIcon } from "@/components/icons";
 import { formatMT } from "@/lib/format";
 
 const ease = [0.16, 1, 0.3, 1];
+const desktopQuery = "(min-width: 1024px)";
+const subscribeDesktop = callback => { const media = window.matchMedia(desktopQuery); media.addEventListener("change", callback); return () => media.removeEventListener("change", callback); };
+const getDesktop = () => window.matchMedia(desktopQuery).matches;
+const getServerDesktop = () => false;
 
 function IngredientLayer({ l, i, progress }) {
   return (<motion.figure
@@ -100,16 +104,17 @@ export default function Combos() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   const reduced = useReducedMotion();
+  const desktop = useSyncExternalStore(subscribeDesktop, getDesktop, getServerDesktop) && !reduced;
   const x = useTransform(smooth, [0.1, 0.9], ["0%", `-${((COMBOS.length - 1) / COMBOS.length) * 100}%`]);
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
   const [current, setCurrent] = useState(0);
   useMotionValueEvent(smooth, "change", (v) => setCurrent(Math.min(COMBOS.length - 1, Math.round(v * (COMBOS.length - 1)))));
 
   return (
-    <section ref={ref} className={reduced ? "relative" : "relative lg:h-[260vh]"} id="combos" aria-label="Combos em destaque">
+    <section ref={ref} className={desktop ? "relative lg:h-[260vh]" : "relative"} id="combos" aria-label="Combos em destaque">
       <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
       {/* Desktop: pinned horizontal track driven by scroll */}
-      <div className={reduced ? "hidden" : "sticky top-0 hidden h-screen overflow-hidden lg:block"}>
+      {desktop && <div data-testid="combos-desktop-track" className="sticky top-0 h-screen overflow-hidden">
         <motion.div className="flex h-full" style={{ x, width: `${COMBOS.length * 100}%` }}>
           {COMBOS.map((c, i) => (
             <div key={c.id} className="h-full shrink-0 pt-16" style={{ width: `${100 / COMBOS.length}%` }}>
@@ -126,16 +131,16 @@ export default function Combos() {
             CONTINUA A DESCER <ArrowDown className="h-4 w-4 animate-bounce text-alitas-yellow" />
           </span>
         </div>
-      </div>
-      {/* Mobile / tablet: stacked panels */}
-      <div className={reduced ? "" : "lg:hidden"}>
+      </div>}
+      {/* Only the active layout is mounted; no duplicated cards or motion subscriptions. */}
+      {!desktop && <div data-testid="combos-stacked-track">
         {COMBOS.map((c, i) => (
           <div key={c.id} className="relative">
             <ComboPanel combo={c} index={i} globalProgress={smooth} />
             {i < COMBOS.length - 1 && <StarIcon className="mx-auto h-8 w-8 text-alitas-red" />}
           </div>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }

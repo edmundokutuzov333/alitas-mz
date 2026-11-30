@@ -24,7 +24,7 @@ for src in sources:
         height = round(h * width / w)
         resized = image.resize((width, height), Image.Resampling.LANCZOS) if width != w else image
         result = io.BytesIO()
-        resized.save(result, "WEBP", lossless=is_logo, quality=90 if not is_logo else 100, method=6)
+        resized.save(result, "WEBP", lossless=is_logo, quality=90 if not is_logo else 100, method=6, exact=True)
         data = result.getvalue()
         # A lossy derivative must retain high fidelity at its delivered dimensions.
         if not is_logo:
@@ -44,7 +44,15 @@ for src in sources:
                 continue
         else:
             decoded = Image.open(io.BytesIO(data)).convert(image.mode)
-            assert all(v == 0 for v in ImageStat.Stat(ImageChops.difference(resized, decoded)).rms), str(src)
+            if image.mode == "RGBA":
+                # RGB under fully transparent pixels does not affect compositing.
+                assert resized.getchannel("A").tobytes() == decoded.getchannel("A").tobytes(), str(src)
+                for background in ("black", "white"):
+                    a = Image.new("RGB", resized.size, background); a.paste(resized, mask=resized.getchannel("A"))
+                    b = Image.new("RGB", decoded.size, background); b.paste(decoded, mask=decoded.getchannel("A"))
+                    assert a.tobytes() == b.tobytes(), str(src)
+            else:
+                assert resized.tobytes() == decoded.tobytes(), str(src)
             psnr = 99
         if len(data) >= len(raw):
             continue

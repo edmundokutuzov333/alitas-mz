@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import Lenis from "lenis";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import "lenis/dist/lenis.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -40,23 +39,43 @@ const markIntroSeen = () => {
   }
 };
 
-function useSmoothScroll(paused) {
+function useSmoothScroll(paused, ready) {
   const reduce = useReducedMotion();
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const syncRef = useRef(null);
   useEffect(() => {
-    // Touch devices retain native scroll; Lenis can fight browser auto-scroll and fixed controls.
-    if (reduce || window.matchMedia("(pointer: coarse)").matches) return undefined;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
-    scroller.lenis = lenis;
-    let id = requestAnimationFrame(function raf(t) {
-      lenis.raf(t);
-      id = requestAnimationFrame(raf);
-    });
-    return () => {
-      cancelAnimationFrame(id);
-      lenis.destroy();
-      scroller.lenis = null;
+    // Desktop-only lazy import. No Lenis payload or RAF loop on touch devices.
+    if (!ready || reduce || window.matchMedia("(pointer: coarse)").matches) return;
+    let disposed = false, lenis, id = 0;
+    const cancel = () => { if (id) cancelAnimationFrame(id); id = 0; };
+    const tick = (time) => {
+      id = 0;
+      if (disposed || pausedRef.current || document.hidden) return;
+      lenis.raf(time);
+      id = requestAnimationFrame(tick);
     };
-  }, [reduce]);
+    const sync = () => {
+      if (!lenis) return;
+      if (pausedRef.current || document.hidden) { lenis.stop(); cancel(); }
+      else { lenis.start(); if (!id) id = requestAnimationFrame(tick); }
+    };
+    syncRef.current = sync;
+    document.addEventListener("visibilitychange", sync);
+    import("lenis").then(({ default: Lenis }) => {
+      if (disposed) return;
+      lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+      scroller.lenis = lenis;
+      sync();
+    }).catch(() => { /* Native scrolling remains available. */ });
+    return () => {
+      disposed = true; cancel();
+      document.removeEventListener("visibilitychange", sync);
+      lenis?.destroy();
+      if (scroller.lenis === lenis) scroller.lenis = null;
+      if (syncRef.current === sync) syncRef.current = null;
+    };
+  }, [reduce, ready]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,9 +86,17 @@ function useSmoothScroll(paused) {
       scroller.lenis?.start();
       root.style.overflow = "";
     }
+    syncRef.current?.();
     return () => { root.style.overflow = ""; };
   }, [paused, reduce]);
 }
+
+const StaticMarquee = memo(Marquee);
+const StaticStores = memo(Stores);
+const StaticDelivery = memo(Delivery);
+const StaticHalal = memo(Halal);
+const StaticSocial = memo(SocialWall);
+const StaticFooter = memo(Footer);
 
 function Site() {
   const { cartActive } = useCart();
@@ -78,7 +105,19 @@ function Site() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const overlayActive = intro.open || cartActive || menuOpen;
-  useSmoothScroll(overlayActive);
+  useSmoothScroll(overlayActive, ready);
+  useEffect(() => {
+    const root = document.querySelector(".App");
+    if (!root || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute("data-motion-offscreen", !entry.isIntersecting);
+    }, {rootMargin:"160px 0px"});
+    const sections = root.querySelectorAll("main > section, main > div > section, footer");
+    sections.forEach(section => observer.observe(section));
+    const sync = () => root.toggleAttribute("data-document-hidden", document.hidden);
+    document.addEventListener("visibilitychange", sync); sync();
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); };
+  }, []);
   useEffect(() => { if (overlayActive) toast.dismiss(); }, [overlayActive]);
 
   const finishIntro = useCallback(() => {
@@ -102,20 +141,20 @@ function Site() {
       <div className="grain" aria-hidden="true" />
       <ScrollProgress />
       {!overlayActive && <EmberField />}
-      <CursorGlow />
+      {!overlayActive && <CursorGlow />}
       <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartActive} />
       <main id="main-content" tabIndex={-1} inert={overlayActive ? true : undefined} aria-hidden={overlayActive ? true : undefined}>
         <Hero ready={ready} />
-        <Marquee />
+        <StaticMarquee />
         <Combos />
         <Reveal><Menu /></Reveal>
         <BoltDivider />
-        <Reveal><Stores /></Reveal>
-        <Reveal><Delivery /></Reveal>
-        <Reveal><Halal /></Reveal>
-        <Reveal><SocialWall /></Reveal>
+        <Reveal><StaticStores /></Reveal>
+        <Reveal><StaticDelivery /></Reveal>
+        <Reveal><StaticHalal /></Reveal>
+        <Reveal><StaticSocial /></Reveal>
       </main>
-      <div inert={overlayActive ? true : undefined}><Reveal><Footer onReplay={replayIntro} /></Reveal></div>
+      <div inert={overlayActive ? true : undefined}><Reveal><StaticFooter onReplay={replayIntro} /></Reveal></div>
       <CartDrawer />
       {!overlayActive && <FlyLayer />}
       <div inert={overlayActive ? true : undefined}><MobileDock /></div>

@@ -88,7 +88,9 @@ export default function Ignition({ short, onDone }) {
     if (reduce) return undefined;
     let raf = 0;
     let last = performance.now();
+    let previousHeat = -1;
     const loop = (t) => {
+      if (document.hidden) return;
       const dt = Math.min((t - last) / 1000, 0.1);
       last = t;
       if (!fired.current) {
@@ -97,9 +99,13 @@ export default function Ignition({ short, onDone }) {
         if (heat.current >= 1) ignite();
       }
       const h = heat.current;
-      rootRef.current?.style.setProperty("--heat", h.toFixed(4));
-      if (ringRef.current) ringRef.current.style.strokeDashoffset = String(RING * (1 - h));
-      if (pctRef.current) pctRef.current.textContent = String(Math.round(h * 100)).padStart(3, "0");
+      if (h !== previousHeat) {
+        previousHeat = h;
+        rootRef.current?.style.setProperty("--heat", h.toFixed(4));
+        if (ringRef.current) ringRef.current.style.strokeDashoffset = String(RING * (1 - h));
+        if (pctRef.current) pctRef.current.textContent = String(Math.round(h * 100)).padStart(3, "0");
+        sfx.rumbleSet(h);
+      }
       if (!fired.current && stageRef.current) {
         const a = h * h * 14;
         stageRef.current.style.transform = a > 0.2 ? `translate3d(${(Math.random() - 0.5) * a}px, ${(Math.random() - 0.5) * a}px, 0)` : "";
@@ -110,11 +116,11 @@ export default function Ignition({ short, onDone }) {
         lastStage.current = idx;
         setStage(idx);
       }
-      sfx.rumbleSet(h);
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    const visibility = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    document.addEventListener("visibilitychange",visibility); visibility();
+    return () => { document.removeEventListener("visibilitychange",visibility); cancelAnimationFrame(raf); };
   }, [reduce, short, ignite]);
 
   useEffect(() => {

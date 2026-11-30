@@ -42,8 +42,12 @@ export function EmberField() {
     let W = 0;
     let H = 0;
     const resize = () => {
-      W = cv.width = window.innerWidth;
-      H = cv.height = window.innerHeight;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const ratio = Math.min(1, Math.sqrt(1500000 / Math.max(1, W * H)));
+      const w = Math.round(W * ratio), h = Math.round(H * ratio);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -100,11 +104,16 @@ export function CursorGlow() {
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce || !window.matchMedia("(pointer: fine)").matches) return undefined;
+    let raf = 0, x = 0, y = 0;
     const move = (e) => {
-      if (ref.current) ref.current.style.transform = `translate3d(${e.clientX - 200}px, ${e.clientY - 200}px, 0)`;
+      x = e.clientX; y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (ref.current) ref.current.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0)`;
+      });
     };
     window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); };
   }, [reduce]);
   if (reduce) return null;
   return <div ref={ref} aria-hidden="true" className="alitas-cursor-glow pointer-events-none fixed left-0 top-0 z-[4] h-[400px] w-[400px] rounded-full opacity-25 mix-blend-screen transition-transform duration-200 ease-out" style={{ background: "radial-gradient(circle, rgba(255,120,30,.55), transparent 65%)" }} />;

@@ -126,3 +126,10 @@ html { scroll-padding-top:88px; scroll-padding-bottom:24px; }
   .alitas-order-footer {max-height:38%;padding-block:6px;}
   .alitas-order-footer p {margin-top:4px;}
 }
+
+/* Preserve animations in view, stop compositing off-screen or obscured sections. */
+.App .grain { inset:-18px; }
+.App [data-motion-offscreen] :is(.float-y,.spin-slow,.marquee,.shine-sweep,.logo-shine,.map-ping,.map-road,.chrome-shine,.animate-bounce,.alitas-heat-horizon i),
+.App[data-overlay-active] main :is(.float-y,.spin-slow,.marquee,.shine-sweep,.logo-shine,.map-ping,.map-road,.chrome-shine,.animate-bounce,.alitas-heat-horizon i),
+.App[data-document-hidden] :is(.float-y,.spin-slow,.marquee,.shine-sweep,.logo-shine,.map-ping,.map-road,.chrome-shine,.animate-bounce,.grain,.alitas-heat-horizon i) { animation-play-state:paused!important; }
+.App[data-overlay-active] .grain { animation-play-state:paused; }

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { StarIcon } from "@/components/icons";
 
 const WORDS = ["Las Mejores Alitas Picantes", "Delivery ON", "Maputo · Matola", "Certificado Halal", "Txonado$"];
@@ -10,6 +10,8 @@ const wrap = (min, max, v) => {
 
 function Band({ speed, className, textClass, starClass, testid }) {
   const reduce = useReducedMotion();
+  const ref = useRef(null);
+  const inView = useInView(ref, { margin: "160px 0px" });
   const base = useMotionValue(0);
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
@@ -18,7 +20,7 @@ function Band({ speed, className, textClass, starClass, testid }) {
   const x = useTransform(base, (v) => `${wrap(-25, 0, v)}%`);
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !inView || document.hidden || ref.current?.closest("[data-overlay-active]")) return;
     let move = dir.current * speed * (delta / 1000);
     const f = factor.get();
     if (f < 0) dir.current = -1;
@@ -39,7 +41,7 @@ function Band({ speed, className, textClass, starClass, testid }) {
   );
 
   return (
-    <div data-testid={testid} className={`overflow-hidden ${className}`}>
+    <div ref={ref} data-testid={testid} className={`overflow-hidden ${className}`}>
       <motion.div className="flex w-max whitespace-nowrap" style={{ x }}>
         {[0, 1, 2, 3].map(row)}
       </motion.div>

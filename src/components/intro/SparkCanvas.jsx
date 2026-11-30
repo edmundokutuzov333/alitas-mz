@@ -26,11 +26,11 @@ export const SparkCanvas = forwardRef(function SparkCanvas({ heatRef, originRef 
     let w = 0;
     let h = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
-      cv.width = w * dpr;
-      cv.height = h * dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2200000 / Math.max(1,w*h)));
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
       cv.style.width = `${w}px`;
       cv.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -46,6 +46,7 @@ export const SparkCanvas = forwardRef(function SparkCanvas({ heatRef, originRef 
     let origin = null;
 
     const loop = (t) => {
+      if (document.hidden) return;
       const dt = Math.min((t - last) / 1000, 0.05);
       last = t;
       frame += 1;
@@ -108,8 +109,11 @@ export const SparkCanvas = forwardRef(function SparkCanvas({ heatRef, originRef 
       if (P.length > limit) P.splice(0, P.length - limit);
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    const visibility = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+    document.addEventListener("visibilitychange", visibility);
+    visibility();
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
