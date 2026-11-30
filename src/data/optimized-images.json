@@ -1,0 +1,451 @@
+{
+  "/assets/chef-bags.jpg": {
+    "width": 1440,
+    "height": 1800,
+    "bytes": 143568,
+    "sha256": "dc5d9b0f1ba28f993d08436a0aebc43db4daa4fdf21c1e868bf42a45c81cc483",
+    "variants": [
+      {
+        "src": "/media/chef-bags-dc5d9b0f1ba2-320.webp",
+        "width": 320,
+        "height": 400,
+        "bytes": 16886,
+        "psnr": 35.47
+      },
+      {
+        "src": "/media/chef-bags-dc5d9b0f1ba2-640.webp",
+        "width": 640,
+        "height": 800,
+        "bytes": 45540,
+        "psnr": 39.4
+      },
+      {
+        "src": "/media/chef-bags-dc5d9b0f1ba2-960.webp",
+        "width": 960,
+        "height": 1200,
+        "bytes": 87158,
+        "psnr": 41.86
+      },
+      {
+        "src": "/media/chef-bags-dc5d9b0f1ba2-1280.webp",
+        "width": 1280,
+        "height": 1600,
+        "bytes": 140784,
+        "psnr": 43.31
+      }
+    ]
+  },
+  "/assets/chef-point.jpg": {
+    "width": 1440,
+    "height": 1800,
+    "bytes": 136890,
+    "sha256": "305e50b2042a0b8c15eb3759cd02f456a652b574ba903ced5d0f27614d0d8f93",
+    "variants": [
+      {
+        "src": "/media/chef-point-305e50b2042a-320.webp",
+        "width": 320,
+        "height": 400,
+        "bytes": 15696,
+        "psnr": 36.81
+      },
+      {
+        "src": "/media/chef-point-305e50b2042a-640.webp",
+        "width": 640,
+        "height": 800,
+        "bytes": 41270,
+        "psnr": 40.1
+      },
+      {
+        "src": "/media/chef-point-305e50b2042a-960.webp",
+        "width": 960,
+        "height": 1200,
+        "bytes": 81802,
+        "psnr": 42.33
+      },
+      {
+        "src": "/media/chef-point-305e50b2042a-1280.webp",
+        "width": 1280,
+        "height": 1600,
+        "bytes": 134176,
+        "psnr": 43.64
+      }
+    ]
+  },
+  "/assets/halal.png": {
+    "width": 288,
+    "height": 288,
+    "bytes": 186364,
+    "sha256": "3cf18fbbacec27624b1202e1d66c654764cbc50099819d401a0e8175eb9a2364",
+    "variants": [
+      {
+        "src": "/media/halal-3cf18fbbacec-160.webp",
+        "width": 160,
+        "height": 160,
+        "bytes": 43524,
+        "psnr": 99
+      },
+      {
+        "src": "/media/halal-3cf18fbbacec-288.webp",
+        "width": 288,
+        "height": 288,
+        "bytes": 119924,
+        "psnr": 99
+      }
+    ]
+  },
+  "/assets/logo.png": {
+    "width": 1766,
+    "height": 717,
+    "bytes": 685813,
+    "sha256": "c0ac0aec5921cd75ee838db357db38a5bb8b50b616f34fa3f0d3442934b67085",
+    "variants": [
+      {
+        "src": "/media/logo-c0ac0aec5921-160.webp",
+        "width": 160,
+        "height": 65,
+        "bytes": 15056,
+        "psnr": 99
+      },
+      {
+        "src": "/media/logo-c0ac0aec5921-320.webp",
+        "width": 320,
+        "height": 130,
+        "bytes": 43430,
+        "psnr": 99
+      },
+      {
+        "src": "/media/logo-c0ac0aec5921-640.webp",
+        "width": 640,
+        "height": 260,
+        "bytes": 123334,
+        "psnr": 99
+      },
+      {
+        "src": "/media/logo-c0ac0aec5921-960.webp",
+        "width": 960,
+        "height": 390,
+        "bytes": 225136,
+        "psnr": 99
+      },
+      {
+        "src": "/media/logo-c0ac0aec5921-1280.webp",
+        "width": 1280,
+        "height": 520,
+        "bytes": 342982,
+        "psnr": 99
+      },
+      {
+        "src": "/media/logo-c0ac0aec5921-1600.webp",
+        "width": 1600,
+        "height": 650,
+        "bytes": 477132,
+        "psnr": 99
+      }
+    ]
+  },
+  "/assets/menu/brownie.jpg": {
+    "width": 900,
+    "height": 1350,
+    "bytes": 162867,
+    "sha256": "bab547f2b3953f089c7a9fcb0f5516c2e73c8104839260eb59a02208934ee175",
+    "variants": [
+      {
+        "src": "/media/brownie-bab547f2b395-320.webp",
+        "width": 320,
+        "height": 480,
+        "bytes": 31220,
+        "psnr": 39.72
+      },
+      {
+        "src": "/media/brownie-bab547f2b395-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 79626,
+        "psnr": 42.24
+      },
+      {
+        "src": "/media/brownie-bab547f2b395-900.webp",
+        "width": 900,
+        "height": 1350,
+        "bytes": 125234,
+        "psnr": 43.47
+      }
+    ]
+  },
+  "/assets/menu/burger-cheese.jpg": {
+    "width": 900,
+    "height": 1350,
+    "bytes": 163112,
+    "sha256": "4db16a22fbad556c39502521ed7d94f17ec80a17d2d711d7ea1fea158d5ef6ae",
+    "variants": [
+      {
+        "src": "/media/burger-cheese-4db16a22fbad-320.webp",
+        "width": 320,
+        "height": 480,
+        "bytes": 27610,
+        "psnr": 36.47
+      },
+      {
+        "src": "/media/burger-cheese-4db16a22fbad-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 83002,
+        "psnr": 39.96
+      },
+      {
+        "src": "/media/burger-cheese-4db16a22fbad-900.webp",
+        "width": 900,
+        "height": 1350,
+        "bytes": 143692,
+        "psnr": 42.33
+      }
+    ]
+  },
+  "/assets/menu/burger-mexican.jpg": {
+    "width": 900,
+    "height": 641,
+    "bytes": 89826,
+    "sha256": "72515e6a7e4056de086bc2cd96d7b12e3a7f8bc30815a6f6da4f32b9ae8cbc05",
+    "variants": [
+      {
+        "src": "/media/burger-mexican-72515e6a7e40-320.webp",
+        "width": 320,
+        "height": 228,
+        "bytes": 22540,
+        "psnr": 35.45
+      },
+      {
+        "src": "/media/burger-mexican-72515e6a7e40-640.webp",
+        "width": 640,
+        "height": 456,
+        "bytes": 48032,
+        "psnr": 38.81
+      },
+      {
+        "src": "/media/burger-mexican-72515e6a7e40-900.webp",
+        "width": 900,
+        "height": 641,
+        "bytes": 79900,
+        "psnr": 41.3
+      }
+    ]
+  },
+  "/assets/menu/burger-picanha.jpg": {
+    "width": 900,
+    "height": 748,
+    "bytes": 90267,
+    "sha256": "fba4c8b903f3c5867eba776d6f4110196f65b1b96b18215e71f56ec1fec209b3",
+    "variants": [
+      {
+        "src": "/media/burger-picanha-fba4c8b903f3-320.webp",
+        "width": 320,
+        "height": 266,
+        "bytes": 15790,
+        "psnr": 38.77
+      },
+      {
+        "src": "/media/burger-picanha-fba4c8b903f3-640.webp",
+        "width": 640,
+        "height": 532,
+        "bytes": 44912,
+        "psnr": 41.28
+      },
+      {
+        "src": "/media/burger-picanha-fba4c8b903f3-900.webp",
+        "width": 900,
+        "height": 748,
+        "bytes": 75320,
+        "psnr": 42.92
+      }
+    ]
+  },
+  "/assets/menu/burrito.jpg": {
+    "width": 900,
+    "height": 601,
+    "bytes": 93608,
+    "sha256": "3365d51f73b60ca8194404ca5339d3205e490a2046ef1e71ce2aaf200f0ff00d",
+    "variants": [
+      {
+        "src": "/media/burrito-3365d51f73b6-320.webp",
+        "width": 320,
+        "height": 214,
+        "bytes": 19618,
+        "psnr": 36.5
+      },
+      {
+        "src": "/media/burrito-3365d51f73b6-640.webp",
+        "width": 640,
+        "height": 427,
+        "bytes": 51064,
+        "psnr": 39.57
+      },
+      {
+        "src": "/media/burrito-3365d51f73b6-900.webp",
+        "width": 900,
+        "height": 601,
+        "bytes": 81822,
+        "psnr": 41.56
+      }
+    ]
+  },
+  "/assets/menu/coke.jpg": {
+    "width": 900,
+    "height": 1350,
+    "bytes": 83991,
+    "sha256": "e36889aab1d7f779796e490267d0223a61403dad39a24673802ab7699230e4a9",
+    "variants": [
+      {
+        "src": "/media/coke-e36889aab1d7-320.webp",
+        "width": 320,
+        "height": 480,
+        "bytes": 11714,
+        "psnr": 40.42
+      },
+      {
+        "src": "/media/coke-e36889aab1d7-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 32368,
+        "psnr": 43.81
+      },
+      {
+        "src": "/media/coke-e36889aab1d7-900.webp",
+        "width": 900,
+        "height": 1350,
+        "bytes": 54814,
+        "psnr": 45.88
+      }
+    ]
+  },
+  "/assets/menu/fries.jpg": {
+    "width": 900,
+    "height": 720,
+    "bytes": 88723,
+    "sha256": "0c1dc08eacc2fcf67baa16d559debabf9cf9c32e0e0bd158c57f7856613be80b",
+    "variants": [
+      {
+        "src": "/media/fries-0c1dc08eacc2-320.webp",
+        "width": 320,
+        "height": 256,
+        "bytes": 12332,
+        "psnr": 37.09
+      },
+      {
+        "src": "/media/fries-0c1dc08eacc2-640.webp",
+        "width": 640,
+        "height": 512,
+        "bytes": 40784,
+        "psnr": 40.09
+      },
+      {
+        "src": "/media/fries-0c1dc08eacc2-900.webp",
+        "width": 900,
+        "height": 720,
+        "bytes": 75200,
+        "psnr": 42.36
+      }
+    ]
+  },
+  "/assets/menu/tacos.jpg": {
+    "width": 900,
+    "height": 584,
+    "bytes": 132445,
+    "sha256": "1320e26c07c40efcd2d5c4c92fec27a6e26e72bf0ea5c5929b29949e5ed942cc",
+    "variants": [
+      {
+        "src": "/media/tacos-1320e26c07c4-640.webp",
+        "width": 640,
+        "height": 415,
+        "bytes": 74782,
+        "psnr": 35.81
+      },
+      {
+        "src": "/media/tacos-1320e26c07c4-900.webp",
+        "width": 900,
+        "height": 584,
+        "bytes": 120008,
+        "psnr": 38.81
+      }
+    ]
+  },
+  "/assets/menu/twister.jpg": {
+    "width": 900,
+    "height": 1125,
+    "bytes": 164729,
+    "sha256": "89a020b7711339643a088a8d3adf1ff23c474ca0c822a5ac27f8b0d8f1326a06",
+    "variants": [
+      {
+        "src": "/media/twister-89a020b77113-320.webp",
+        "width": 320,
+        "height": 400,
+        "bytes": 29898,
+        "psnr": 36.43
+      },
+      {
+        "src": "/media/twister-89a020b77113-640.webp",
+        "width": 640,
+        "height": 800,
+        "bytes": 84292,
+        "psnr": 39.71
+      },
+      {
+        "src": "/media/twister-89a020b77113-900.webp",
+        "width": 900,
+        "height": 1125,
+        "bytes": 134152,
+        "psnr": 41.79
+      }
+    ]
+  },
+  "/assets/menu/wings-1.jpg": {
+    "width": 900,
+    "height": 612,
+    "bytes": 156083,
+    "sha256": "34017047d1188f7cf57841b0b890ffd50d11d65ad636dcee739dad27d63e03e8",
+    "variants": [
+      {
+        "src": "/media/wings-1-34017047d118-320.webp",
+        "width": 320,
+        "height": 218,
+        "bytes": 36522,
+        "psnr": 35.99
+      },
+      {
+        "src": "/media/wings-1-34017047d118-640.webp",
+        "width": 640,
+        "height": 435,
+        "bytes": 90680,
+        "psnr": 38.17
+      }
+    ]
+  },
+  "/assets/poster-mexican.jpg": {
+    "width": 1080,
+    "height": 1350,
+    "bytes": 319900,
+    "sha256": "9461f02ecbdd5dee3e3bb31df28b09e86bd2abae0abc3d7bceaad7c28d6d6236",
+    "variants": []
+  },
+  "/assets/poster-txonados.jpg": {
+    "width": 780,
+    "height": 960,
+    "bytes": 100238,
+    "sha256": "e315ecf9171b40dd026fa99c55c16a1f9022c108e2bc840393bbee3b8c27a8f7",
+    "variants": [
+      {
+        "src": "/media/poster-txonados-e315ecf9171b-320.webp",
+        "width": 320,
+        "height": 394,
+        "bytes": 33810,
+        "psnr": 35.05
+      },
+      {
+        "src": "/media/poster-txonados-e315ecf9171b-640.webp",
+        "width": 640,
+        "height": 788,
+        "bytes": 93710,
+        "psnr": 39.32
+      }
+    ]
+  }
+}
