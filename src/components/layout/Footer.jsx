@@ -81,6 +81,10 @@ export default function Footer({ onReplay }) {
           <p>© {year} ALITAS · Las Mejores Alitas Picantes · Maputo · Matola</p>
           <p>Preços e disponibilidade confirmados pela loja no WhatsApp.</p>
         </div>
+        <div className="mt-6 flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-1 border-t border-white/10 pt-5 text-center text-xs text-zinc-400" data-testid="footer-oryon-credit">
+          <span>Idealizado e desenvolvido pela</span>
+          <span className="font-display text-base font-bold tracking-wide text-alitas-yellow">Oryon Mozambique<sup className="ml-0.5 text-[0.65em]">™</sup></span>
+        </div>
       </div>
     </footer>
   );

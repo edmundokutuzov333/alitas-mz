@@ -55,6 +55,7 @@ function Splash() {
           <h2 className="font-display text-3xl font-bold">Lojas e encomendas</h2>
           <ul className="mt-4 space-y-4">{STORES.map((store) => <li key={store.id}><strong>{store.name}</strong><p>{store.hoursLabel}</p><a className="text-alitas-yellow underline" href={"https://wa.me/" + store.whatsapp.replace(/\D/g, "")}>Pedir no WhatsApp</a></li>)}</ul>
         </section>
+        <footer className="mt-8 border-t border-white/20 pt-5 text-sm text-zinc-300" data-testid="footer-oryon-credit">Idealizado e desenvolvido pela <strong className="text-alitas-yellow">Oryon Mozambique™</strong></footer>
       </div>
     </main>
   );

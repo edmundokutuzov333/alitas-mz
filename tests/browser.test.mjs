@@ -33,6 +33,7 @@ test("SSR document exposes menu and store contacts before hydration", async () =
     await page.getByRole("heading", { name: "Alitas · Maputo e Matola" }).waitFor();
     await page.getByRole("heading", { name: "Mexican Combo", exact: true }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Pedir no WhatsApp" }).count(), 4);
+    assert.match(await page.getByTestId("footer-oryon-credit").textContent(), /Idealizado e desenvolvido pela\s*Oryon Mozambique™/);
   } finally { await context.close(); }
 });
 test("desktop search, cart, canonical server quote and WhatsApp handoff", async () => {
@@ -42,6 +43,7 @@ test("desktop search, cart, canonical server quote and WhatsApp handoff", async 
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await enter(page);
+    assert.match(await page.getByTestId("footer-oryon-credit").textContent(), /Idealizado e desenvolvido pela\s*Oryon Mozambique™/);
     await page.getByTestId("menu-price-filter").selectOption("known");
     await page.getByTestId("menu-item-tacos").waitFor({state:"detached"});
     await page.getByTestId("menu-sort").selectOption("price-asc");
