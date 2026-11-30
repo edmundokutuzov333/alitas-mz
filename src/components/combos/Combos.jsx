@@ -50,7 +50,7 @@ function ComboPanel({ combo, index, progress }) {
           COMBO EM DESTAQUE · 0{index + 1}/0{COMBOS.length}
         </p>
         {combo.badge && <span className="mt-4 inline-block -rotate-6 rounded-md bg-alitas-yellow px-3 py-1 font-display text-xl font-black uppercase italic text-asphalt shadow-[3px_3px_0_#E6261F]">{combo.badge}</span>}
-        <h2 className="mt-4 font-display text-[clamp(3.6rem,11vw,9rem)] font-black uppercase italic leading-[0.82]">
+        <h2 className="mt-4 font-display text-[clamp(3.2rem,12vw,8.5rem)] font-black uppercase italic leading-[0.84]">
           <motion.span className={`block ${red ? "text-alitas-red" : "text-alitas-cream"}`} initial={{ x: -80, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease }}>
             {combo.title[0]}
           </motion.span>
