@@ -44,7 +44,7 @@ function CartButton() {
   );
 }
 
-export default function Nav({ menuOpen, setMenuOpen }) {
+export default function Nav({ menuOpen, setMenuOpen, blocked }) {
   const [solid, setSolid] = useState(false);
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40);
@@ -65,11 +65,11 @@ export default function Nav({ menuOpen, setMenuOpen }) {
         solid ? "border-b border-white/10 bg-asphalt/80 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
-        <button type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="shrink-0">
+      <nav inert={blocked || menuOpen ? true : undefined} aria-hidden={blocked || menuOpen ? true : undefined} className="alitas-nav-row mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
+        <button type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="alitas-nav-brand shrink-0">
           <img src="/assets/logo.png" alt="Alitas — Las Mejores Alitas Picantes" className="h-9 w-auto sm:h-12" />
         </button>
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="alitas-nav-links hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (
             <li key={l.id}>
               <button
@@ -84,7 +84,7 @@ export default function Nav({ menuOpen, setMenuOpen }) {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
+        <div className="alitas-nav-actions flex items-center gap-2">
           <SoundToggle />
           <CartButton />
           <button

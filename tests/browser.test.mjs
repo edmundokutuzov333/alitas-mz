@@ -46,7 +46,7 @@ test("desktop search, cart, canonical server quote and WhatsApp handoff", async 
     await page.getByTestId("menu-item-add-mexican-burger").click();
     await page.getByTestId("cart-drawer-trigger").click();
     await page.getByTestId("cart-drawer").waitFor();
-    await page.getByRole("button", { name: /Alitas Jardim/ }).click();
+    await page.getByTestId("cart-store-alitas-jardim").click();
     await page.getByRole("button", { name: "Levantamento", exact: true }).click();
     await page.getByLabel("Nome", { exact: true }).fill("Teste de integração");
     await page.getByTestId("cart-validate").click();
@@ -67,6 +67,8 @@ test("mobile navigation and cart survive narrow viewport and reload", async () =
   try {
     const page = await context.newPage();
     await enter(page);
+    const headerButtons = await page.locator(".alitas-nav-actions > button").evaluateAll(buttons => buttons.map(b => ({ x: b.getBoundingClientRect().x, right: b.getBoundingClientRect().right })));
+    assert.ok(headerButtons.every((button, i) => i === 0 || button.x >= headerButtons[i - 1].right - 1), JSON.stringify(headerButtons));
     await page.getByTestId("nav-mobile-menu-button").click();
     await page.getByTestId("mobile-menu-link-menu").click();
     await page.getByTestId("mobile-menu").waitFor({ state: "detached" });

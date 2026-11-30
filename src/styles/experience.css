@@ -40,3 +40,21 @@
   .App *, .App *::before, .App *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
   .alitas-heat-horizon { display:none; }
 }
+
+/* Explicit sizing protects header controls from captured legacy utility rules. */
+.alitas-nav-row { width:100%; min-width:0; }
+.alitas-nav-brand { min-width:0; }
+.alitas-nav-brand img { display:block; max-width:100%; object-fit:contain; }
+.alitas-nav-actions { display:flex; flex:0 0 auto; align-items:center; gap:8px; }
+.alitas-nav-actions > button { position:relative; display:grid; flex:0 0 44px; width:44px; min-width:44px; height:44px; place-items:center; }
+.alitas-nav-actions > button > svg,.alitas-nav-actions > button > span { pointer-events:none; }
+@media(max-width:1023px) {
+  .alitas-nav-row { display:flex; justify-content:space-between; gap:10px; }
+  .alitas-nav-links { display:none; }
+  .alitas-nav-brand { max-width:calc(100% - 158px); flex:0 1 auto; }
+  .alitas-nav-brand img { width:auto; height:36px; }
+  .alitas-nav-actions { display:grid; grid-template-columns:repeat(3,44px); grid-auto-flow:column; gap:8px; }
+}
+@media(min-width:1024px) {
+  .alitas-nav-actions > [data-testid="nav-mobile-menu-button"] { display:none; }
+}

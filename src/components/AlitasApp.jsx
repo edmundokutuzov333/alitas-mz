@@ -98,8 +98,8 @@ function Site() {
       <ScrollProgress />
       {!intro.open && <EmberField />}
       <CursorGlow />
-      <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <main inert={intro.open || cartOpen || menuOpen ? true : undefined}>
+      <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartOpen} />
+      <main inert={intro.open || cartOpen || menuOpen ? true : undefined} aria-hidden={intro.open || cartOpen || menuOpen ? true : undefined}>
         <Hero ready={ready} />
         <Marquee />
         <Combos />

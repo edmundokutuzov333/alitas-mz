@@ -155,7 +155,7 @@ export default function CartDrawer() {
                     {STORES.map((s) => {
                       const st = storeStatus(s, now);
                       return (
-                        <button key={s.id} type="button" aria-pressed={s.id === storeId} onClick={() => setStoreId(s.id)} className={`rounded-xl border p-3 text-left transition-colors ${s.id === storeId ? "border-alitas-yellow bg-alitas-yellow/10" : "border-white/15 hover:border-white/40"}`}>
+                        <button key={s.id} data-testid={`cart-store-${s.id}`} type="button" aria-pressed={s.id === storeId} onClick={() => setStoreId(s.id)} className={`rounded-xl border p-3 text-left transition-colors ${s.id === storeId ? "border-alitas-yellow bg-alitas-yellow/10" : "border-white/15 hover:border-white/40"}`}>
                           <span className="block font-display text-lg font-extrabold uppercase italic leading-tight">{s.name}</span>
                           <span className={`text-xs ${st.state === "open" ? "text-alitas-yellow" : "text-zinc-400"}`}>{st.label}</span>
                         </button>
