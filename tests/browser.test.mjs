@@ -1,0 +1,81 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const base = process.env.ALITAS_TEST_URL ?? "http://127.0.0.1:4173";
+const require = createRequire(join(process.env.ALITAS_PLAYWRIGHT_DIR ?? process.cwd(), "package.json"));
+const { chromium } = require("playwright");
+let browser;
+before(async () => { browser = await chromium.launch({ headless: true }); });
+after(async () => { await browser?.close(); });
+
+async function enter(page) {
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("ignition-skip-button").click({ timeout: 20000 });
+  await page.getByTestId("hero-section").waitFor();
+  await page.getByTestId("ignition-overlay").waitFor({ state: "detached" });
+}
+
+test("SSR document exposes menu and store contacts before hydration", async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto(base);
+    assert.equal(response.status(), 200);
+    await page.getByRole("heading", { name: "Alitas · Maputo e Matola" }).waitFor();
+    await page.getByRole("heading", { name: "Mexican Combo", exact: true }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Pedir no WhatsApp" }).count(), 4);
+  } finally { await context.close(); }
+});
+test("desktop search, cart, canonical server quote and WhatsApp handoff", async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await enter(page);
+    await page.getByTestId("menu-search").fill("Mexican Burger");
+    await page.getByTestId("menu-item-mexican-burger").waitFor();
+    await page.getByTestId("menu-item-tacos").waitFor({ state: "detached" });
+    await page.getByTestId("menu-item-add-mexican-burger").click();
+    await page.getByTestId("cart-drawer-trigger").click();
+    await page.getByTestId("cart-drawer").waitFor();
+    await page.getByRole("button", { name: /Alitas Jardim/ }).click();
+    await page.getByRole("button", { name: "Levantamento", exact: true }).click();
+    await page.getByLabel("Nome", { exact: true }).fill("Teste de integração");
+    await page.getByTestId("cart-validate").click();
+    const send = page.getByTestId("cart-send");
+    await send.waitFor({ timeout: 15000 });
+    assert.match(await send.getAttribute("href"), /^https:\/\/wa.me\/258845191537\?text=/);
+    assert.match(decodeURIComponent(await send.getAttribute("href")), /450 MT/);
+    await page.keyboard.press("Escape");
+    await page.getByTestId("cart-drawer").waitFor({ state: "detached" });
+    assert.deepEqual(errors, []);
+    const direct = await page.request.post(base + "/api/order/prepare", { data: { items: [{ id: "mexican-burger", qty: 1, price: 1 }], storeId: "alitas-jardim", mode: "pickup", name: "Teste" } });
+    assert.equal(direct.status(), 200);
+    assert.equal((await direct.json()).subtotal, 450);
+  } finally { await context.close(); }
+});
+test("mobile navigation and cart survive narrow viewport and reload", async () => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  try {
+    const page = await context.newPage();
+    await enter(page);
+    await page.getByTestId("nav-mobile-menu-button").click();
+    await page.getByTestId("mobile-menu-link-menu").click();
+    await page.getByTestId("mobile-menu").waitFor({ state: "detached" });
+    await page.getByTestId("menu-category-tab-combos").click();
+    await page.getByTestId("menu-item-add-mexican-combo").click();
+    await page.reload();
+    await page.getByTestId("hero-section").waitFor();
+    const skip = page.getByTestId("ignition-skip-button");
+    if (await skip.isVisible()) await skip.click().catch(() => {});
+    await page.getByTestId("ignition-overlay").waitFor({ state: "detached" });
+    await page.getByTestId("cart-drawer-trigger").click();
+    await page.getByTestId("cart-item-mexican-combo").waitFor();
+    assert.equal(await page.getByTestId("cart-qty-mexican-combo").textContent(), "1");
+    const widths = await page.getByTestId("cart-drawer").evaluate(el => ({ width: el.getBoundingClientRect().width, viewport: innerWidth }));
+    assert.ok(widths.width <= widths.viewport + 1);
+  } finally { await context.close(); }
+});

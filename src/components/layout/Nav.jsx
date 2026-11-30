@@ -55,7 +55,7 @@ export default function Nav({ menuOpen, setMenuOpen }) {
 
   const go = (id) => {
     setMenuOpen(false);
-    scrollToId(id);
+    requestAnimationFrame(() => scrollToId(id));
   };
 
   return (
@@ -91,6 +91,7 @@ export default function Nav({ menuOpen, setMenuOpen }) {
             type="button"
             data-testid="nav-mobile-menu-button"
             onClick={() => setMenuOpen(true)}
+            aria-expanded={menuOpen}
             aria-label="Abrir menu"
             className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white lg:hidden"
           >

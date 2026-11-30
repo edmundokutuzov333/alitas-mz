@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Search, X } from "lucide-react";
 import { CATEGORIES, IG, MENU } from "@/data/brand";
 import { InstagramIcon, StarIcon } from "@/components/icons";
 import { SectionHeading } from "@/components/fx/SectionHeading";
@@ -57,10 +58,16 @@ const DessertsCard = () => (
   </motion.a>
 );
 
+const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt");
+
 export default function Menu() {
   const [cat, setCat] = useState("all");
-  const items = useMemo(() => (cat === "all" ? MENU : MENU.filter((i) => i.cat === cat)), [cat]);
-  const showDesserts = cat === "all" || cat === "sobremesas";
+  const [query, setQuery] = useState("");
+  const items = useMemo(() => {
+    const q = fold(query.trim());
+    return MENU.filter((i) => (cat === "all" || i.cat === cat) && (!q || fold(i.name + " " + i.desc).includes(q)));
+  }, [cat, query]);
+  const showDesserts = !query.trim() && (cat === "all" || cat === "sobremesas");
 
   return (
     <section id="menu" data-testid="menu-section" className="relative py-24 sm:py-32">
@@ -74,7 +81,14 @@ export default function Menu() {
             <p>Preços confirmados no site: combos, Picanha Burger e Mexican Burger. O resto a loja confirma no WhatsApp.</p>
           </div>
         </div>
+        <motion.div className="mt-8 flex max-w-lg items-center gap-3 rounded-full border border-white/20 bg-asphalt-2 px-5 py-3 focus-within:border-alitas-yellow" initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+          <Search aria-hidden="true" className="h-5 w-5 shrink-0 text-alitas-yellow" />
+          <input type="search" aria-label="Pesquisar no menu" data-testid="menu-search" value={query} maxLength={100} onChange={(e) => setQuery(e.target.value)} placeholder="Procura o teu favorito" className="min-w-0 flex-1 bg-transparent text-base outline-none" />
+          {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20"><X className="h-4 w-4" /></button>}
+        </motion.div>
         <Tabs value={cat} onChange={setCat} />
+        <p role="status" className="mt-3 font-mono text-xs text-zinc-400">{items.length} {items.length === 1 ? "produto" : "produtos"}</p>
+        {!items.length && !showDesserts && <div className="mt-6 rounded-2xl border border-white/15 p-6"><p>Nenhum produto encontrado.</p><button type="button" onClick={() => { setCat("all"); setQuery(""); }} className="mt-3 text-alitas-yellow underline">Ver todo o menu</button></div>}
         <motion.div layout className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="menu-grid">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((item, i) => (
