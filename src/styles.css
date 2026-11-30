@@ -196,6 +196,12 @@
   --color-asphalt: var(--asphalt);
   --color-red: var(--red);
   --color-yellow: var(--yellow);
+  --color-alitas-red: #e6261f;
+  --color-alitas-yellow: #ffd400;
+  --color-alitas-cream: #fff4dc;
+  --color-asphalt-2: #171515;
+  --font-display: "Barlow Condensed", Impact, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 /* site-import tokens: end */
 
@@ -261,3 +267,10 @@
  .alitas-mobile-dock button:last-child { background:var(--site-import-primary); }
 }
 @media(prefers-reduced-motion:reduce) { .alitas-app *, .alitas-app.ignited #top { animation:none;transition:none; } }
+
+/* Captured site CSS is unlayered, so phone-only bars need an unlayered rule to hide on wider screens. */
+@media (min-width: 768px) {
+  [data-testid="mobile-dock"] {
+    display: none !important;
+  }
+}

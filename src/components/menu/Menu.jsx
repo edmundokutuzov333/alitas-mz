@@ -1,0 +1,90 @@
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { CATEGORIES, IG, MENU } from "@/data/brand";
+import { InstagramIcon, StarIcon } from "@/components/icons";
+import { SectionHeading } from "@/components/fx/SectionHeading";
+import { MenuCard } from "./MenuCard";
+
+function Tabs({ value, onChange }) {
+  return (
+    <div className="no-scrollbar -mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0" data-lenis-prevent-horizontal>
+      <div className="flex w-max gap-2" role="tablist" aria-label="Categorias do menu">
+        {CATEGORIES.map((c) => {
+          const active = value === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              data-testid={`menu-category-tab-${c.id}`}
+              onClick={() => onChange(c.id)}
+              className={`relative h-12 whitespace-nowrap rounded-full px-5 font-display text-lg font-extrabold uppercase italic tracking-wide transition-colors ${active ? "text-asphalt" : "text-zinc-200 hover:text-alitas-yellow"}`}
+            >
+              {active && <motion.span layoutId="menu-tab-pill" className="absolute inset-0 rounded-full bg-alitas-yellow" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+              {!active && <span className="absolute inset-0 rounded-full border border-white/15" aria-hidden="true" />}
+              <span className="relative">{c.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const DessertsCard = () => (
+  <motion.a
+    layout
+    key="desserts-link"
+    href={IG.desserts}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-testid="menu-desserts-instagram-link"
+    initial={{ opacity: 0, y: 40 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, scale: 0.9 }}
+    whileHover={{ y: -6, rotate: -1 }}
+    className="halftone-ink relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[1.75rem] bg-alitas-yellow p-7 text-asphalt"
+  >
+    <StarIcon className="absolute -right-8 -top-8 h-40 w-40 text-alitas-red/20" />
+    <p className="font-mono text-xs tracking-[0.25em]">O LADO DOCE DO FOGO</p>
+    <div>
+      <h3 className="font-display text-6xl font-black uppercase italic leading-[0.85]">Alitas<br />Desserts</h3>
+      <p className="mt-3 max-w-xs text-sm font-medium">Sobremesas e novidades da casa estão no Instagram. Menu completo [a confirmar].</p>
+    </div>
+    <span className="inline-flex w-fit items-center gap-2 rounded-full bg-asphalt px-5 py-3 font-display text-lg font-extrabold italic text-alitas-yellow">
+      <InstagramIcon className="h-5 w-5" /> @alitas.desserts
+    </span>
+  </motion.a>
+);
+
+export default function Menu() {
+  const [cat, setCat] = useState("all");
+  const items = useMemo(() => (cat === "all" ? MENU : MENU.filter((i) => i.cat === cat)), [cat]);
+  const showDesserts = cat === "all" || cat === "sobremesas";
+
+  return (
+    <section id="menu" data-testid="menu-section" className="relative py-24 sm:py-32">
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <SectionHeading eyebrow="O MENU · LAS MEJORES" title={["Escolhe", "o teu fogo"]} />
+          <div className="max-w-md space-y-3 text-sm text-zinc-300">
+            <p className="flex items-center gap-2">
+              <StarIcon className="h-4 w-4 text-alitas-red" /> Estrelas = nível de picante (de 1 a 5).
+            </p>
+            <p>Preços confirmados no site: combos, Picanha Burger e Mexican Burger. O resto a loja confirma no WhatsApp.</p>
+          </div>
+        </div>
+        <Tabs value={cat} onChange={setCat} />
+        <motion.div layout className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="menu-grid">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {items.map((item, i) => (
+              <MenuCard key={item.id} item={item} index={i} />
+            ))}
+            {showDesserts && <DessertsCard key="desserts-link" />}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
