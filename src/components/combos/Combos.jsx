@@ -31,7 +31,7 @@ function Layers({ combo, progress }) {
             rotate: useTransform(progress, [0, 1], [i % 2 ? 12 : -12, i % 2 ? -4 : 4]),
           }}
         >
-          <img src={l.img} alt={l.alt} loading="lazy" className="aspect-square w-full object-cover" />
+          <img src={l.img} alt={l.alt} className="aspect-square w-full object-cover" />
           <figcaption className="bg-asphalt px-2 py-1 text-center font-display text-sm font-extrabold uppercase italic text-alitas-yellow">{l.label}</figcaption>
         </motion.figure>
       ))}
@@ -51,16 +51,16 @@ function ComboPanel({ combo, index, progress }) {
         </p>
         {combo.badge && <span className="mt-4 inline-block -rotate-6 rounded-md bg-alitas-yellow px-3 py-1 font-display text-xl font-black uppercase italic text-asphalt shadow-[3px_3px_0_#E6261F]">{combo.badge}</span>}
         <h2 className="mt-4 font-display text-[clamp(3.6rem,11vw,9rem)] font-black uppercase italic leading-[0.82]">
-          <motion.span className={`block ${red ? "text-alitas-red" : "text-alitas-cream"}`} initial={{ x: -80, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: false, amount: 0.4 }} transition={{ duration: 0.8, ease }}>
+          <motion.span className={`block ${red ? "text-alitas-red" : "text-alitas-cream"}`} initial={{ x: -80, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease }}>
             {combo.title[0]}
           </motion.span>
-          <motion.span className="block text-alitas-yellow" initial={{ x: 80, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: false, amount: 0.4 }} transition={{ duration: 0.8, delay: 0.1, ease }}>
+          <motion.span className="block text-alitas-yellow" initial={{ x: 80, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, delay: 0.1, ease }}>
             {combo.title[1]}
           </motion.span>
         </h2>
         <ul className="mt-8 flex flex-col gap-3">
           {combo.items.map((it, i) => (
-            <motion.li key={it.label} className="flex items-center gap-4" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.6 }} transition={{ delay: 0.2 + i * 0.1, duration: 0.5, ease }}>
+            <motion.li key={it.label} className="flex items-center gap-4" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: 0.2 + i * 0.1, duration: 0.5, ease }}>
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-alitas-red font-display text-2xl font-black italic text-white">{it.qty}×</span>
               <span className="font-display text-3xl font-extrabold uppercase italic leading-none">
                 {it.label} {it.note && <span className="text-lg text-zinc-400">{it.note}</span>}
