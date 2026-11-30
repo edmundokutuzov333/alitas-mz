@@ -30,6 +30,19 @@ jobs:
         run: bun run test
       - name: Production build
         run: bun run build
+      - name: Vercel production build
+        env:
+          VERCEL: "1"
+          NITRO_PRESET: vercel
+        run: |
+          bun run build
+          test -f .vercel/output/config.json
+          test -d .vercel/output/functions
+          test -s .vercel/output/static/assets/logo.png
+          while IFS= read -r path; do
+            test -s ".vercel/output/static/${path#public/}" || { echo "Missing deployed asset: $path"; exit 1; }
+          done < <(git ls-files public/assets public/site-assets public/favicon.png)
+
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
