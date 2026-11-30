@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { motion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 import { SectionHeading } from "@/components/fx/SectionHeading";
@@ -23,7 +24,7 @@ function Seal() {
         transition={{ type: "spring", stiffness: 55, damping: 12 }}
         className="relative h-56 w-56 overflow-hidden rounded-full shadow-[0_0_90px_rgba(255,212,0,.35)] ring-8 ring-alitas-yellow sm:h-72 sm:w-72"
       >
-        <img src="/assets/halal.png" alt="Selo Certificado Halal presente nos cartazes do Alitas" className="h-full w-full object-cover" loading="lazy" />
+        <img {...imageProps("/assets/halal.png", "(min-width: 640px) 288px, 224px", 288)} decoding="async" alt="Selo Certificado Halal presente nos cartazes do Alitas" className="h-full w-full object-cover" loading="lazy" />
         <span className="shine-sweep absolute inset-0" aria-hidden="true" />
       </motion.div>
     </div>

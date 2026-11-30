@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { useRef, useSyncExternalStore } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useState } from "react";
@@ -26,7 +27,7 @@ function IngredientLayer({ l, i, progress }) {
             rotate: useTransform(progress, [0, 1], [i % 2 ? 12 : -12, i % 2 ? -4 : 4]),
           }}
         >
-          <img src={l.img} loading="lazy" decoding="async" alt={l.alt} className="aspect-square w-full object-cover" />
+          <img {...imageProps(l.img, "(min-width: 640px) 185px, 28vw", 320)} loading="lazy" decoding="async" alt={l.alt} className="aspect-square w-full object-cover" />
           <figcaption className="bg-asphalt px-2 py-1 text-center font-display text-sm font-extrabold uppercase italic text-alitas-yellow">{l.label}</figcaption>
         </motion.figure>);
 }
@@ -35,7 +36,7 @@ function Layers({ combo, progress }) {
   return (
     <div className="relative mx-auto aspect-[4/5] w-[78%] max-w-[420px]" style={{ perspective: 1200 }}>
       <motion.img
-        src={combo.poster}
+        {...imageProps(combo.poster, "(min-width: 640px) 420px, 70vw", 640)}
         loading="lazy" decoding="async"
         alt={`Cartaz oficial do ${combo.title.join(" ")} do Alitas`}
         className="absolute inset-0 h-full w-full rounded-[2rem] border-[3px] border-asphalt object-cover shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)]"

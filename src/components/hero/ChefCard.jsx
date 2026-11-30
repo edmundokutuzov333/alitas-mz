@@ -1,3 +1,4 @@
+import { imageProps, HERO_SIZES } from "@/lib/media";
 import { motion, useTransform } from "framer-motion";
 import { RotatingBadge } from "@/components/fx/RotatingBadge";
 
@@ -22,7 +23,7 @@ export function ChefCard({ sx, sy, ready }) {
           </span>
         </div>
         <div className="absolute inset-0 overflow-hidden rounded-[2rem] border-[3px] border-asphalt bg-[#5c5c5c] shadow-[0_40px_80px_-20px_rgba(0,0,0,.8)]">
-          <img src="/assets/chef-bags.jpg" fetchPriority="high" decoding="async" alt="Chef do Alitas, sorridente, com dois sacos amarelos de delivery Alitas" className="h-full w-full object-cover" />
+          <img {...imageProps("/assets/chef-bags.jpg", HERO_SIZES)} fetchPriority="high" decoding="async" alt="Chef do Alitas, sorridente, com dois sacos amarelos de delivery Alitas" className="h-full w-full object-cover" />
           <div className="chef-spot absolute inset-0" aria-hidden="true" />
           <motion.div aria-hidden="true" className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" style={{ left: glareX, x: "-50%" }} />
         </div>

@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { motion, useReducedMotion } from "framer-motion";
@@ -44,7 +45,7 @@ function CalmIntro({ onSkip }) {
   useDialogFocus(true, ref, onSkip);
   return (
     <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Abertura do site Alitas" data-testid="ignition-overlay" className="fixed inset-0 z-[100] grid place-items-center bg-asphalt" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <img src="/assets/logo.png" alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(80vw,640px)]" />
+      <img {...imageProps("/assets/logo.png", "(min-width: 800px) 640px, 80vw", 640)} alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(80vw,640px)]" />
       <button data-dialog-initial type="button" data-testid="ignition-skip-button" onClick={onSkip} className="absolute right-5 top-5 h-11 rounded-full border border-white/25 px-5 font-display text-lg font-bold text-white">
         SALTAR ›
       </button>

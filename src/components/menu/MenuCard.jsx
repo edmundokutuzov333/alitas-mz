@@ -1,3 +1,4 @@
+import { imageProps, MENU_SIZES } from "@/lib/media";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
@@ -69,7 +70,7 @@ export function MenuCard({ item, index }) {
       className="alitas-menu-product group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-asphalt-2 transition-colors duration-300 hover:border-alitas-yellow/60"
     >
       <div className="alitas-product-window relative aspect-[4/3] overflow-hidden">
-        <img src={item.img} alt={item.alt} loading="lazy" decoding="async" className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 ${item.poster ? "object-top" : ""}`} />
+        <img {...imageProps(item.img, MENU_SIZES)} alt={item.alt} loading="lazy" decoding="async" className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 ${item.poster ? "object-top" : ""}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-asphalt-2 via-transparent to-transparent" aria-hidden="true" />
         {item.badge && (
           <span className="absolute left-4 top-4 -rotate-6 rounded-md bg-alitas-yellow px-3 py-1 font-display text-lg font-black uppercase italic text-asphalt shadow-[3px_3px_0_#E6261F]">{item.badge}</span>

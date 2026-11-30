@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { MAX_QUANTITY, MAX_CART_ITEMS } from "@/lib/catalog";
@@ -135,7 +136,7 @@ export default function CartDrawer() {
                   <AnimatePresence initial={false}>
                     {items.map((i) => (
                       <motion.li key={i.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60, height: 0 }} className="alitas-order-row grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-white/10 bg-asphalt-2 p-3" data-testid={`cart-item-${i.id}`}>
-                        <img src={i.img} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                        <img {...imageProps(i.img, "64px", 320)} decoding="async" alt="" className="h-16 w-16 rounded-xl object-cover" />
                         <div className="min-w-0">
                           <p className="alitas-order-name font-display text-xl font-extrabold uppercase italic leading-tight">{i.name}</p>
                           <p className="text-sm text-alitas-yellow">{i.price != null ? formatMT(i.price * i.qty) : "Preço a confirmar"}</p>

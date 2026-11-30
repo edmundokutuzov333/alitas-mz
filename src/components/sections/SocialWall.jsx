@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { GALLERY_BOTTOM, GALLERY_TOP, GOOGLE_URL, SOCIALS } from "@/data/brand";
@@ -12,7 +13,7 @@ function GalleryRow({ images, dur, reverse, testid }) {
         {loop.map((img, i) => (
           <figure key={`${img.src}-${i}`} className="w-[62vw] shrink-0 pr-4 sm:w-[300px]" aria-hidden={i >= images.length ? "true" : undefined}>
             <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-white/10 bg-asphalt-2">
-              <img src={img.src} alt={i >= images.length ? "" : img.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
+              <img {...imageProps(img.src, "(min-width: 640px) 284px, 58vw", 320)} decoding="async" alt={i >= images.length ? "" : img.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
             </div>
           </figure>
         ))}

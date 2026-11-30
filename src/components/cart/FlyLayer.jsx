@@ -1,3 +1,4 @@
+import { imageProps } from "@/lib/media";
 import { motion } from "framer-motion";
 import { useCart } from "@/context/CartContext";
 
@@ -18,7 +19,7 @@ export default function FlyLayer() {
             transition={{ duration: 0.85, ease: [0.5, 0, 0.3, 1], times: [0, 0.45, 1] }}
             onAnimationComplete={() => land(f.key)}
           >
-            <img src={f.img} alt="" className="h-full w-full object-cover" />
+            <img {...imageProps(f.img, "64px", 320)} decoding="async" alt="" className="h-full w-full object-cover" />
           </motion.div>
         );
       })}

@@ -1,3 +1,4 @@
+import { imageProps, HERO_SIZES } from "@/lib/media";
 import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?url";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/")({
       { rel: "stylesheet", href: capturedCSS },
       { rel: "stylesheet", href: experienceCSS },
       { rel: "canonical", href: "https://alitas-mz.vercel.app/" },
-      { rel: "preload", as: "image", href: "/assets/chef-bags.jpg", fetchPriority: "high" },
+      { rel: "preload", as: "image", href: imageProps("/assets/chef-bags.jpg", HERO_SIZES).src, imageSrcSet: imageProps("/assets/chef-bags.jpg", HERO_SIZES).srcSet, imageSizes: HERO_SIZES, fetchPriority: "high" },
     ],
   }),
   staticData: { importedDocument: { html: { lang: "pt-MZ" }, body: {} } },
@@ -41,7 +42,7 @@ function Splash() {
   return (
     <main className="min-h-screen bg-asphalt px-5 py-12 text-white" aria-label="Alitas MZ">
       <div className="mx-auto max-w-4xl">
-        <img src="/assets/logo.png" alt="Alitas" className="w-40" width="160" />
+        <img {...imageProps("/assets/logo.png", "160px", 160)} alt="Alitas" className="w-40" />
         <h1 className="mt-6 font-display text-5xl font-black uppercase italic">Alitas · Maputo e Matola</h1>
         <p className="mt-4">Alitas, burgers, burritos e combos. Entrega e levantamento na loja.</p>
         <a className="mt-6 inline-block text-alitas-yellow underline" href="#menu-inicial">Ver menu</a>
