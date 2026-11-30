@@ -94,12 +94,13 @@ function Site() {
   return (
     <div className="App">
       {intro.open && <Ignition key={intro.key} short={intro.short} onDone={finishIntro} />}
+      {!intro.open && !cartOpen && !menuOpen && <a className="alitas-skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus({ preventScroll: true }); scroller.lenis?.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); }}>Ir para o conteúdo</a>}
       <div className="grain" aria-hidden="true" />
       <ScrollProgress />
-      {!intro.open && <EmberField />}
+      {!intro.open && !cartOpen && !menuOpen && <EmberField />}
       <CursorGlow />
       <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartOpen} />
-      <main inert={intro.open || cartOpen || menuOpen ? true : undefined} aria-hidden={intro.open || cartOpen || menuOpen ? true : undefined}>
+      <main id="main-content" tabIndex={-1} inert={intro.open || cartOpen || menuOpen ? true : undefined} aria-hidden={intro.open || cartOpen || menuOpen ? true : undefined}>
         <Hero ready={ready} />
         <Marquee />
         <Combos />

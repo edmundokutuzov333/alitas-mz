@@ -180,17 +180,17 @@ export default function CartDrawer() {
                 <Step n="03" title="Os teus dados">
                   <label className="block text-sm text-zinc-300">
                     Nome
-                    <input className={field} maxLength={100} value={form.name} onChange={set("name")} autoComplete="name" />
+                    <input required className={field} maxLength={100} value={form.name} onChange={set("name")} autoComplete="name" />
                   </label>
                   {mode === "delivery" && (
                     <>
                       <label className="mt-3 block text-sm text-zinc-300">
                         Bairro
-                        <input className={field} maxLength={100} value={form.bairro} onChange={set("bairro")} />
+                        <input required className={field} maxLength={100} autoComplete="address-level3" value={form.bairro} onChange={set("bairro")} />
                       </label>
                       <label className="mt-3 block text-sm text-zinc-300">
                         Morada / ponto de referência
-                        <input className={field} maxLength={250} value={form.address} onChange={set("address")} autoComplete="street-address" />
+                        <input required className={field} maxLength={250} value={form.address} onChange={set("address")} autoComplete="street-address" />
                       </label>
                     </>
                   )}
@@ -200,6 +200,7 @@ export default function CartDrawer() {
                   </label>
                 </Step>
 
+                <p className="mt-4 text-xs text-zinc-300">Os teus dados são usados apenas para preparar a mensagem à loja. Não são guardados pelo site. O pedido só é enviado quando confirmares no WhatsApp.</p>
                 <button type="button" onClick={() => setPreview((v) => !v)} className="mt-6 font-mono text-xs tracking-[0.2em] text-alitas-yellow" aria-expanded={preview}>
                   {preview ? "ESCONDER" : "PRÉ-VISUALIZAR"} MENSAGEM
                 </button>

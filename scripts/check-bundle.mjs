@@ -1,0 +1,13 @@
+import { readdirSync, statSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
+const directory = ".vercel/output/static/assets";
+const files = readdirSync(directory).filter(name => name.endsWith(".js"));
+assert.ok(files.length > 0);
+const sizes = files.map(name=>({name,bytes:statSync(join(directory,name)).size,gzip:gzipSync(readFileSync(join(directory,name))).length}));
+const route = sizes.filter(x => x.name.startsWith("routes-"));
+assert.ok(route.length > 0, "Missing route chunk");
+assert.ok(route.every(x => x.bytes < 60000), JSON.stringify(route));
+assert.ok(sizes.every(x => x.gzip < 160000), JSON.stringify(sizes));
+console.log(JSON.stringify(sizes,null,2));

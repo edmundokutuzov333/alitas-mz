@@ -12,3 +12,6 @@ O catálogo versionado é a fonte única de verdade actual. O browser guarda ape
 ## Verificação
 Usar Bun com o lockfile: bun install --frozen-lockfile; bun run test; bun run build.
 Validar o fluxo real do checkout na aplicação publicada antes de anunciar pedidos operacionais.
+
+## Release quality and provenance
+The route styles are emitted as cacheable CSS rather than serialized into the route JS and SSR body. The production build emits a public release.json with a Git commit SHA (only when supplied by Vercel or CI) and no secrets. The quality gates validate the public assets and compressed bundle budget. Menu price/spice filtering never invents prices; pending products remain pending. The stateless checkout still does not store orders or execute payments. Security headers apply to the application server and checkout, not a claim of full CSP or a penetration test.

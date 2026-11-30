@@ -32,6 +32,7 @@ function Layers({ combo, progress }) {
     <div className="relative mx-auto aspect-[4/5] w-[78%] max-w-[420px]" style={{ perspective: 1200 }}>
       <motion.img
         src={combo.poster}
+        loading="lazy" decoding="async"
         alt={`Cartaz oficial do ${combo.title.join(" ")} do Alitas`}
         className="absolute inset-0 h-full w-full rounded-[2rem] border-[3px] border-asphalt object-cover shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)]"
         style={{ rotate: useTransform(progress, [0, 1], [-6, 4]), scale: useTransform(progress, [0, 0.5, 1], [0.92, 1, 0.96]) }}
@@ -43,7 +44,7 @@ function Layers({ combo, progress }) {
 
 function ComboPanel({ combo, index, globalProgress }) {
   const progress = useTransform(globalProgress, [index / COMBOS.length, (index + 1) / COMBOS.length], [0, 1]);
-  const { fly } = useCart();
+  const { fly, canAdd } = useCart();
   const red = combo.theme === "red";
   const item = { id: combo.id, name: combo.title.join(" "), price: combo.price, img: combo.poster };
   return (
@@ -81,10 +82,11 @@ function ComboPanel({ combo, index, globalProgress }) {
             whileTap={{ scale: 0.93 }}
             whileHover={{ scale: 1.04 }}
             onClick={(e) => fly(e.currentTarget, item)}
+            disabled={!canAdd(item.id)}
             aria-label={`Adicionar ${item.name} ao pedido (${formatMT(combo.price)})`}
             className="btn-fire"
           >
-            <Plus className="h-5 w-5" /> Adicionar ao pedido
+            <Plus className="h-5 w-5" /> {canAdd(item.id) ? "Adicionar ao pedido" : "Limite atingido"}
           </motion.button>
         </div>
       </div>

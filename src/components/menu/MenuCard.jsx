@@ -23,7 +23,8 @@ function Price({ price, id }) {
 }
 
 function AddButton({ item }) {
-  const { fly } = useCart();
+  const { fly, canAdd } = useCart();
+  const available = canAdd(item.id);
   const [added, setAdded] = useState(false);
   useEffect(() => {
     if (!added) return undefined;
@@ -31,14 +32,15 @@ function AddButton({ item }) {
     return () => clearTimeout(t);
   }, [added]);
   const onAdd = (e) => {
-    fly(e.currentTarget, item);
-    setAdded(true);
+    if (fly(e.currentTarget, item)) setAdded(true);
   };
   return (
     <motion.button
       type="button"
       data-testid={`menu-item-add-${item.id}`}
       onClick={onAdd}
+      disabled={!available}
+      aria-label={available ? `Adicionar ${item.name} ao pedido` : `Limite atingido: ${item.name}`}
       whileTap={{ scale: 0.92 }}
       className={`relative inline-flex h-12 shrink-0 items-center gap-2 overflow-hidden rounded-full px-5 font-display text-lg font-extrabold uppercase italic tracking-wide transition-colors ${
         added ? "bg-alitas-yellow text-asphalt" : "bg-alitas-red text-white hover:bg-[#ff3b2f]"
@@ -47,7 +49,7 @@ function AddButton({ item }) {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={added ? "ok" : "add"} className="flex items-center gap-2" initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.25 }}>
           {added ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-          {added ? "Adicionado" : "Adicionar"}
+          {!available ? "Limite atingido" : added ? "Adicionado" : "Adicionar"}
         </motion.span>
       </AnimatePresence>
     </motion.button>
@@ -81,7 +83,7 @@ export function MenuCard({ item, index }) {
           <p className="mt-2 text-sm text-zinc-300">{item.desc}</p>
         </div>
         {item.spice > 0 && <SpiceMeter level={item.spice} />}
-        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+        <div className="alitas-menu-actions mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
           <Price price={item.price} id={item.id} />
           <AddButton item={item} />
         </div>

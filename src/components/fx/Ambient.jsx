@@ -59,7 +59,7 @@ export function EmberField() {
     let raf = 0;
     let prev = performance.now();
     const loop = (t) => {
-      if (document.hidden) { prev = t; raf = requestAnimationFrame(loop); return; }
+      if (document.hidden) return;
       if (t - prev < 30) { raf = requestAnimationFrame(loop); return; }
       const dt = Math.min(0.05, (t - prev) / 1000);
       prev = t;
@@ -78,8 +78,14 @@ export function EmberField() {
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    const visibility = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) { prev = performance.now(); raf = requestAnimationFrame(loop); }
+    };
+    document.addEventListener("visibilitychange", visibility);
+    visibility();
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
@@ -101,5 +107,5 @@ export function CursorGlow() {
     return () => window.removeEventListener("pointermove", move);
   }, [reduce]);
   if (reduce) return null;
-  return <div ref={ref} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[4] h-[400px] w-[400px] rounded-full opacity-25 mix-blend-screen transition-transform duration-200 ease-out" style={{ background: "radial-gradient(circle, rgba(255,120,30,.55), transparent 65%)" }} />;
+  return <div ref={ref} aria-hidden="true" className="alitas-cursor-glow pointer-events-none fixed left-0 top-0 z-[4] h-[400px] w-[400px] rounded-full opacity-25 mix-blend-screen transition-transform duration-200 ease-out" style={{ background: "radial-gradient(circle, rgba(255,120,30,.55), transparent 65%)" }} />;
 }

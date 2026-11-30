@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
-import capturedCSS from "../styles/site.css?raw";
-import experienceCSS from "../styles/experience.css?raw";
+import capturedCSS from "../styles/site.css?url";
+import experienceCSS from "../styles/experience.css?url";
 import { MENU, STORES } from "../data/brand.js";
 
 // The experience relies on canvas, Web Audio, Lenis and browser storage, so it renders on the client only.
@@ -17,6 +17,18 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:locale", content: "pt_MZ" },
+      { property: "og:url", content: "https://alitas-mz.vercel.app/" },
+      { property: "og:image", content: "https://alitas-mz.vercel.app/assets/chef-bags.jpg" },
+      { property: "og:image:alt", content: "Chef Alitas com os sacos amarelos Delivery ON" },
+      { name: "twitter:image", content: "https://alitas-mz.vercel.app/assets/chef-bags.jpg" },
+      { name: "twitter:title", content: "ALITAS · Maputo & Matola" },
+      { name: "twitter:description", content: "Alitas, burgers, burritos e combos. Delivery ON." },
+    ],
+    links: [
+      { rel: "stylesheet", href: capturedCSS },
+      { rel: "stylesheet", href: experienceCSS },
+      { rel: "canonical", href: "https://alitas-mz.vercel.app/" },
+      { rel: "preload", as: "image", href: "/assets/chef-bags.jpg", fetchPriority: "high" },
     ],
   }),
   staticData: { importedDocument: { html: { lang: "pt-MZ" }, body: {} } },
@@ -54,6 +66,8 @@ const structuredData = {
     {
       "@type": "Organization",
       name: "Alitas MZ",
+      url: "https://alitas-mz.vercel.app/",
+      logo: "https://alitas-mz.vercel.app/assets/logo.png",
       sameAs: ["https://www.instagram.com/alitasmz/", "https://www.facebook.com/AlitasMoz/"],
     },
     {
@@ -66,6 +80,7 @@ const structuredData = {
           "@type": "MenuItem",
           name: product.name,
           description: product.desc,
+          image: "https://alitas-mz.vercel.app" + product.img,
           ...(product.price == null ? {} : { offers: { "@type": "Offer", price: product.price, priceCurrency: "MZN" } }),
         },
       })),
@@ -76,7 +91,6 @@ const structuredData = {
 function Index() {
   return (
     <>
-      <style>{capturedCSS + "\n" + experienceCSS}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <ClientOnly fallback={<Splash />}>
         <Suspense fallback={<Splash />}>

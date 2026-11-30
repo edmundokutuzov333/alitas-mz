@@ -25,7 +25,7 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Independent HTTP and catalogue contracts
-        run: node --test tests/order.test.mjs tests/assets.test.mjs
+        run: node --test tests/order.test.mjs tests/assets.test.mjs tests/quality.test.mjs
       - name: Vitest regression suite
         run: bun run test
       - name: Production build
@@ -39,9 +39,13 @@ jobs:
           test -f .vercel/output/config.json
           test -d .vercel/output/functions
           test -s .vercel/output/static/assets/logo.png
+          test -s .vercel/output/static/robots.txt
+          test -s .vercel/output/static/sitemap.xml
+          test -s .vercel/output/static/release.json
+          node scripts/check-bundle.mjs
           while IFS= read -r path; do
             test -s ".vercel/output/static/${path#public/}" || { echo "Missing deployed asset: $path"; exit 1; }
-          done < <(git ls-files public/assets public/site-assets public/favicon.png)
+          done < <(git ls-files public)
 
   browser:
     runs-on: ubuntu-24.04

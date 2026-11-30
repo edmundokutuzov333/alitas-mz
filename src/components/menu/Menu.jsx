@@ -58,16 +58,17 @@ const DessertsCard = () => (
   </motion.a>
 );
 
-const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt");
+import { filterMenu } from "@/lib/menu-filter";
 
 export default function Menu() {
   const [cat, setCat] = useState("all");
   const [query, setQuery] = useState("");
-  const items = useMemo(() => {
-    const q = fold(query.trim());
-    return MENU.filter((i) => (cat === "all" || i.cat === cat) && (!q || fold(i.name + " " + i.desc).includes(q)));
-  }, [cat, query]);
-  const showDesserts = !query.trim() && (cat === "all" || cat === "sobremesas");
+  const [price, setPrice] = useState("all");
+  const [spice, setSpice] = useState("all");
+  const [sort, setSort] = useState("featured");
+  const reset = () => { setCat("all"); setQuery(""); setPrice("all"); setSpice("all"); setSort("featured"); };
+  const items = useMemo(() => filterMenu(MENU, { cat, query, price, spice, sort }), [cat, query, price, spice, sort]);
+  const showDesserts = !query.trim() && price === "all" && spice === "all" && (cat === "all" || cat === "sobremesas");
 
   return (
     <section id="menu" data-testid="menu-section" className="relative py-24 sm:py-32">
@@ -87,8 +88,14 @@ export default function Menu() {
           {query && <button type="button" onClick={() => setQuery("")} aria-label="Limpar pesquisa" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20"><X className="h-4 w-4" /></button>}
         </motion.div>
         <Tabs value={cat} onChange={setCat} />
+        <div className="alitas-menu-filters mt-5 flex flex-wrap items-end gap-3">
+          <label>Preço<select data-testid="menu-price-filter" value={price} onChange={e => setPrice(e.target.value)}><option value="all">Todos os preços</option><option value="known">Preço confirmado</option><option value="pending">A confirmar</option></select></label>
+          <label>Picante<select data-testid="menu-spice-filter" value={spice} onChange={e => setSpice(e.target.value)}><option value="all">Todos os níveis</option><option value="mild">Sem picante / suave</option><option value="medium">Médio / picante</option><option value="hot">Muito picante</option></select></label>
+          <label>Ordenar<select data-testid="menu-sort" value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Em destaque</option><option value="price-asc">Preço crescente</option><option value="price-desc">Preço decrescente</option><option value="spice">Mais picantes</option></select></label>
+          {(query || cat !== "all" || price !== "all" || spice !== "all" || sort !== "featured") && <button type="button" onClick={reset} className="min-h-11 px-2 text-sm text-alitas-yellow underline">Limpar filtros</button>}
+        </div>
         <p role="status" className="mt-3 font-mono text-xs text-zinc-400">{items.length} {items.length === 1 ? "produto" : "produtos"}</p>
-        {!items.length && !showDesserts && <div className="mt-6 rounded-2xl border border-white/15 p-6"><p>Nenhum produto encontrado.</p><button type="button" onClick={() => { setCat("all"); setQuery(""); }} className="mt-3 text-alitas-yellow underline">Ver todo o menu</button></div>}
+        {!items.length && !showDesserts && <div className="mt-6 rounded-2xl border border-white/15 p-6"><p>Nenhum produto encontrado.</p><button type="button" onClick={reset} className="mt-3 text-alitas-yellow underline">Ver todo o menu</button></div>}
         <motion.div layout className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="menu-grid">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((item, i) => (

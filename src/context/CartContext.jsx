@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as sfx from "@/lib/sfx";
 import { formatMT } from "@/lib/format";
-import { changeCart, normalizeCart, summarizeCart } from "@/lib/catalog";
+import { changeCart, normalizeCart, summarizeCart, MAX_QUANTITY, MAX_CART_ITEMS } from "@/lib/catalog";
 
 const CartContext = createContext(null);
 const KEY = "alitas_cart_v1";
@@ -23,6 +23,8 @@ const visibleCartTarget = () =>
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(load);
+  const currentItems = useRef(items);
+  const commit = useCallback((next) => { currentItems.current = next; setItems(next); }, []);
   const [open, setOpen] = useState(false);
   const [bump, setBump] = useState(0);
   const [flights, setFlights] = useState([]);
@@ -36,27 +38,34 @@ export function CartProvider({ children }) {
   }, [items]);
 
   const add = useCallback((p) => {
-    setItems((prev) => changeCart(prev, p.id, 1));
+    const prev = currentItems.current;
+    const next = changeCart(prev, p.id, 1);
+    if (summarizeCart(next).count === summarizeCart(prev).count) {
+      toast.error("Limite de produtos atingido.");
+      return false;
+    }
+    commit(next);
     sfx.sizzle();
     toast(`${p.name} no pedido`, {
       description: p.price != null ? formatMT(p.price) : "Preço a confirmar pela loja",
       action: { label: "Ver pedido", onClick: () => setOpen(true) },
       duration: 2200,
     });
-  }, []);
+    return true;
+  }, [commit]);
 
   const fly = useCallback(
     (el, p) => {
-      add(p);
+      if (!add(p)) return false;
       const target = visibleCartTarget();
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!el || !target || reduce) {
         setBump((b) => b + 1);
-        return;
+        return true;
       }
       const r = el.getBoundingClientRect();
       setFlights((f) => [
-        ...f,
+        ...f.slice(-11),
         {
           key: `${p.id}-${performance.now()}`,
           img: p.img,
@@ -64,6 +73,7 @@ export function CartProvider({ children }) {
           to: { x: target.left + target.width / 2, y: target.top + target.height / 2 },
         },
       ]);
+      return true;
     },
     [add],
   );
@@ -74,12 +84,13 @@ export function CartProvider({ children }) {
     sfx.spark();
   }, []);
 
-  const adjustQty = useCallback((id, delta) => setItems((prev) => changeCart(prev, id, delta)), []);
-  const clear = useCallback(() => setItems([]), []);
+  const adjustQty = useCallback((id, delta) => commit(changeCart(currentItems.current, id, delta)), [commit]);
+  const clear = useCallback(() => commit([]), [commit]);
+  const canAdd = useCallback((id) => (items.find((row) => row.id === id)?.qty ?? 0) < MAX_QUANTITY && summarizeCart(items).count < MAX_CART_ITEMS, [items]);
 
   const value = useMemo(() => {
-    return { items, open, setOpen, bump, flights, fly, land, adjustQty, clear, ...summarizeCart(items) };
-  }, [items, open, bump, flights, fly, land, adjustQty, clear]);
+    return { items, open, setOpen, bump, flights, fly, land, adjustQty, clear, canAdd, ...summarizeCart(items) };
+  }, [items, open, bump, flights, fly, land, adjustQty, clear, canAdd]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

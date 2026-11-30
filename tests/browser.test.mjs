@@ -28,6 +28,8 @@ test("SSR document exposes menu and store contacts before hydration", async () =
     const page = await context.newPage();
     const response = await page.goto(base);
     assert.equal(response.status(), 200);
+    assert.equal(response.headers()["x-frame-options"], "DENY");
+    assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), "https://alitas-mz.vercel.app/");
     await page.getByRole("heading", { name: "Alitas · Maputo e Matola" }).waitFor();
     await page.getByRole("heading", { name: "Mexican Combo", exact: true }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Pedir no WhatsApp" }).count(), 4);
@@ -40,6 +42,10 @@ test("desktop search, cart, canonical server quote and WhatsApp handoff", async 
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await enter(page);
+    await page.getByTestId("menu-price-filter").selectOption("known");
+    await page.getByTestId("menu-item-tacos").waitFor({state:"detached"});
+    await page.getByTestId("menu-sort").selectOption("price-asc");
+    assert.equal(await page.locator("[data-testid=menu-grid] article").first().getAttribute("data-testid"), "menu-item-picanha-burger");
     await page.getByTestId("menu-search").fill("Mexican Burger");
     await page.getByTestId("menu-item-mexican-burger").waitFor();
     await page.getByTestId("menu-item-tacos").waitFor({ state: "detached" });
@@ -105,5 +111,23 @@ test("full motion ignition responds to holding and releases into the site", asyn
     await page.getByTestId("hero-section").waitFor();
     assert.equal(await page.locator(".alitas-heat-horizon i").count(), 3);
     assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("cart limit prevents false success, and combined menu filters work", async () => {
+  const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  try {
+    await context.addInitScript(() => { if (!localStorage.getItem("alitas_cart_v1")) localStorage.setItem("alitas_cart_v1",JSON.stringify([{id:"mexican-burger",qty:20}])); });
+    const page=await context.newPage();
+    await enter(page);
+    await page.getByTestId("menu-search").fill("Mexican Burger");
+    const button=page.getByTestId("menu-item-add-mexican-burger");
+    await button.waitFor();
+    assert.equal(await button.isDisabled(),true);
+    await page.getByTestId("menu-search").fill("");
+    await page.getByTestId("menu-spice-filter").selectOption("hot");
+    await page.getByTestId("menu-item-alitas-picantes").waitFor();
+    await page.getByTestId("menu-item-tacos").waitFor({state:"detached"});
+    assert.equal(await page.locator("[data-testid=menu-grid] article").count(),1);
   } finally { await context.close(); }
 });

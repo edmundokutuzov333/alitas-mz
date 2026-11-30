@@ -29,6 +29,7 @@ async function readBounded(request) {
 export async function handleOrderRequest(request) {
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
   const origin = request.headers.get("origin");
+  if (request.headers.get("content-encoding") && request.headers.get("content-encoding") !== "identity") return json({ error: "Codificação não suportada." }, 415);
   if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site") {
     return json({ error: "Origem não permitida." }, 403);
   }
