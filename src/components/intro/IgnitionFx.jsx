@@ -87,7 +87,7 @@ function FireCanvas() {
     window.addEventListener("resize", resize);
 
     const flameTex = sprite(128, [[0, "rgba(255,255,255,1)"], [0.25, "rgba(255,255,255,.55)"], [0.6, "rgba(255,255,255,.12)"], [1, "rgba(255,255,255,0)"]]);
-    const smokeTex = sprite(128, [[0, "rgba(40,30,28,.55)"], [0.5, "rgba(25,20,20,.25)"], [1, "rgba(10,10,10,0)"]]);
+    const smokeTex = sprite(128, [[0, "rgba(18,10,8,.6)"], [0.5, "rgba(12,8,6,.3)"], [1, "rgba(8,6,5,0)"]]);
     const tint = document.createElement("canvas");
     tint.width = tint.height = 128;
     const tctx = tint.getContext("2d");
@@ -109,7 +109,8 @@ function FireCanvas() {
     const loop = (t) => {
       const el = (t - start) / 1000;
       const k = Math.min(1, el / 1.1);
-      const dt = 1 / 60;
+      const dt = Math.min(0.05, (t - (loop.prev || t)) / 1000 || 1 / 60);
+      loop.prev = t;
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, W, H);
 
@@ -122,7 +123,7 @@ function FireCanvas() {
       ctx.fillRect(0, 0, W, H);
 
       const n = Math.round((W / 8) * (0.4 + k));
-      for (let i = 0; i < n * dt * 10; i++) spawn(k);
+      for (let i = 0; i < n * dt * 14; i++) spawn(k);
       if (Math.random() < 0.9) embers.push({ x: Math.random() * W, y: H * (1 - k * 0.6), vx: (Math.random() - 0.5) * 120, vy: -(200 + Math.random() * 500), life: 0, max: 1 + Math.random() * 1.2 });
 
       // smoke (normal blend, behind flames)
@@ -161,7 +162,7 @@ function FireCanvas() {
         tctx.globalCompositeOperation = "source-in";
         tctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
         tctx.fillRect(0, 0, 128, 128);
-        ctx.globalAlpha = (1 - p) * 0.55;
+        ctx.globalAlpha = Math.min(1, (1 - p) * 0.9);
         // stretched vertically → tongue shape
         ctx.drawImage(tint, f.x - sz / 2, f.y - sz * 0.9, sz, sz * 1.8);
       }
@@ -195,14 +196,14 @@ export function FlameBurst() {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
       <motion.div
         className="absolute inset-0"
-        style={{ background: "radial-gradient(ellipse at 50% 100%, rgba(255,120,30,.55) 0%, rgba(120,20,6,.65) 45%, rgba(13,12,12,.9) 100%)" }}
+        style={{ background: "radial-gradient(ellipse at 50% 100%, #5a1406 0%, #2a0904 45%, #0D0C0C 100%)" }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: [0, 1, 1] }}
-        transition={{ duration: 0.9, times: [0, 0.4, 1] }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25 }}
       />
       <motion.div
         className="absolute inset-0"
-        style={{ filter: "blur(1.5px) saturate(1.15) contrast(1.1)" }}
+        style={{ filter: "blur(1px) saturate(1.3)" }}
         animate={{ x: [0, -2, 2, -1, 0], y: [0, 1, -2, 1, 0] }}
         transition={{ duration: 0.35, repeat: Infinity }}
       >
