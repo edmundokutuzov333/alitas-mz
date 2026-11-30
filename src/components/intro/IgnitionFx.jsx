@@ -112,7 +112,9 @@ function FireCanvas() {
       const dt = Math.min(0.05, (t - (loop.prev || t)) / 1000 || 1 / 60);
       loop.prev = t;
       ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#0a0504";
+      ctx.fillRect(0, 0, W, H);
 
       // heat glow from below
       const glow = ctx.createLinearGradient(0, H, 0, H * (0.9 - k * 0.9));
