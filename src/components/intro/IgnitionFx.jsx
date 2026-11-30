@@ -187,7 +187,7 @@ function FireCanvas() {
       window.removeEventListener("resize", resize);
     };
   }, []);
-  return <canvas ref={ref} className="absolute inset-0 h-full w-full" />;
+  return <canvas ref={ref} data-testid="ignition-fire" className="absolute inset-0 h-full w-full" />;
 }
 
 export function FlameBurst() {
