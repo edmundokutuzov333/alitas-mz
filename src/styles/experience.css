@@ -58,3 +58,15 @@
 @media(min-width:1024px) {
   .alitas-nav-actions > [data-testid="nav-mobile-menu-button"] { display:none; }
 }
+
+/* Avoid mobile visual viewport scaling caused by off-screen decorative layers. */
+html, body { max-width:100%; overflow-x:clip; }
+.App { width:100%; max-width:100%; overflow-x:clip; }
+@media(max-width:1023px) {
+  [data-testid="site-header"] { position:fixed; left:0; right:0; width:100%; }
+  .alitas-nav-actions { position:relative; width:148px; min-width:148px; }
+  .alitas-nav-actions > button { transform:none!important; touch-action:manipulation; }
+  .alitas-nav-actions > button:nth-child(1) { grid-column:1; }
+  .alitas-nav-actions > button:nth-child(2) { grid-column:2; }
+  .alitas-nav-actions > button:nth-child(3) { grid-column:3; }
+}
