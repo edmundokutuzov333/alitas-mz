@@ -1,0 +1,66 @@
+[
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "trigger": "hero-view-menu-button",
+    "observed": [],
+    "screenshot": "/tmp/browser/alitas/source-desktop-menu.png",
+    "status": "observed"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "trigger": "hero-order-now-button",
+    "observed": [],
+    "screenshot": "/tmp/browser/alitas/source-desktop-order.png",
+    "status": "observed"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "trigger": "menu-item-add-mexican-combo",
+    "status": "blocked",
+    "reason": "Locator.click: Timeout 3500ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"menu-item-add-mexican-combo\")\n    - locator resolved to <button tabindex=\"0\" t"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "trigger": "hero-view-menu-button",
+    "observed": [],
+    "screenshot": "/tmp/browser/alitas/source-phone-menu.png",
+    "status": "observed"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "trigger": "hero-order-now-button",
+    "observed": [],
+    "screenshot": "/tmp/browser/alitas/source-phone-order.png",
+    "status": "observed"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "trigger": "menu-item-add-mexican-combo",
+    "status": "blocked",
+    "reason": "Locator.click: Timeout 3500ms exceeded.\nCall log:\n  - waiting for get_by_test_id(\"menu-item-add-mexican-combo\")\n    - locator resolved to <button tabindex=\"0\" t"
+  }
+]

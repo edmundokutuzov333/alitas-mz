@@ -1,0 +1,24 @@
+[
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "status": "passed",
+    "flow": "dismiss ignition, navigation, filter, add, adjust quantity, choose store, fill delivery fields, preview WhatsApp URL",
+    "errors": [],
+    "screenshots": "/tmp/browser/alitas/preview-desktop-checkout.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "status": "passed",
+    "flow": "dismiss ignition, navigation, filter, add, adjust quantity, choose store, fill delivery fields, preview WhatsApp URL",
+    "errors": [],
+    "screenshots": "/tmp/browser/alitas/preview-phone-checkout.png"
+  }
+]
