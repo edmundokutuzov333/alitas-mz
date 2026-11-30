@@ -61,6 +61,7 @@ export default function Hero({ ready }) {
 
   return (
     <section id="top" ref={ref} onPointerMove={onPointerMove} data-testid="hero-section" className="relative overflow-hidden pb-24 pt-24 sm:pt-28 lg:min-h-[100svh] lg:pb-16">
+      <div className="alitas-heat-horizon" aria-hidden="true"><i/><i/><i/></div>
       <div className="hero-spot pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="halftone pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" aria-hidden="true" />
       <HeroDecor sx={sx} sy={sy} />

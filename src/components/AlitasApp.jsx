@@ -110,10 +110,10 @@ function Site() {
         <Reveal><Halal /></Reveal>
         <Reveal><SocialWall /></Reveal>
       </main>
-      <Reveal><Footer onReplay={replayIntro} /></Reveal>
+      <div inert={intro.open || cartOpen || menuOpen ? true : undefined}><Reveal><Footer onReplay={replayIntro} /></Reveal></div>
       <CartDrawer />
       <FlyLayer />
-      <MobileDock />
+      <div inert={intro.open || cartOpen || menuOpen ? true : undefined}><MobileDock /></div>
       <Toaster theme="dark" position="top-center" />
     </div>
   );

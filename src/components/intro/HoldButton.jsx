@@ -22,13 +22,15 @@ export function HoldButton({ btnRef, ringRef, pctRef, stage, hint, hidden, onPre
     >
       <button
         ref={btnRef}
+        data-dialog-initial={hint !== "auto" ? "" : undefined}
         type="button"
         data-testid="ignition-button-hold"
         aria-label="Segura para acender o site"
-        disabled={hint === "auto"}
+        disabled={hint === "auto" || hidden}
         className="relative grid h-36 w-36 touch-none select-none place-items-center rounded-full outline-none [-webkit-touch-callout:none] focus-visible:ring-4 focus-visible:ring-alitas-yellow/60 sm:h-40 sm:w-40"
         onPointerDown={onPress}
         onPointerUp={onRelease}
+        onBlur={onRelease}
         onPointerCancel={onRelease}
         onLostPointerCapture={onRelease}
         onKeyDown={(e) => {

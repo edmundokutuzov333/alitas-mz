@@ -11,6 +11,10 @@ describe("canonical cart", () => {
   it("drops invalid rows and merges bounded quantities", () => {
     expect(normalizeCart([{ id: "invalid", qty: 1 }, { id: "tacos", qty: 0.5 }, { id: "tacos", qty: 15 }, { id: "tacos", qty: 10 }])).toMatchObject([{ id: "tacos", qty: 20 }]);
   });
+  it("keeps the order of existing cart rows", () => {
+    const cart = normalizeCart([{ id: "tacos", qty: 1 }, { id: "mexican-combo", qty: 1 }]);
+    expect(changeCart(cart, "tacos", 1).map((row) => row.id)).toEqual(["tacos", "mexican-combo"]);
+  });
   it("counts unknown-price units and applies relative updates", () => {
     const cart = changeCart(changeCart([], "tacos", 1), "tacos", 1);
     expect(summarizeCart(cart)).toEqual({ count: 2, subtotal: 0, pending: 2 });

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?raw";
+import experienceCSS from "../styles/experience.css?raw";
 import { MENU, STORES } from "../data/brand.js";
 
 // The experience relies on canvas, Web Audio, Lenis and browser storage, so it renders on the client only.
@@ -16,10 +17,9 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:locale", content: "pt_MZ" },
-      { property: "og:image", content: "/assets/logo.png" },
     ],
   }),
-  staticData: { importedDocument: { html: { lang: "pt" }, body: {} } },
+  staticData: { importedDocument: { html: { lang: "pt-MZ" }, body: {} } },
   component: Index,
 });
 
@@ -48,10 +48,36 @@ function Splash() {
   );
 }
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "Alitas MZ",
+      sameAs: ["https://www.instagram.com/alitasmz/", "https://www.facebook.com/AlitasMoz/"],
+    },
+    {
+      "@type": "ItemList",
+      name: "Menu Alitas",
+      itemListElement: MENU.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "MenuItem",
+          name: product.name,
+          description: product.desc,
+          ...(product.price == null ? {} : { offers: { "@type": "Offer", price: product.price, priceCurrency: "MZN" } }),
+        },
+      })),
+    },
+  ],
+};
+
 function Index() {
   return (
     <>
-      <style>{capturedCSS}</style>
+      <style>{capturedCSS + "\n" + experienceCSS}</style>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <ClientOnly fallback={<Splash />}>
         <Suspense fallback={<Splash />}>
           <AlitasApp />

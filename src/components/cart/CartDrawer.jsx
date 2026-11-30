@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
-import { MAX_QUANTITY } from "@/lib/catalog";
+import { MAX_QUANTITY, MAX_CART_ITEMS } from "@/lib/catalog";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Bike, Minus, Plus, Store, Trash2, X } from "lucide-react";
 import { STORES } from "@/data/brand";
@@ -35,12 +35,13 @@ export default function CartDrawer() {
   const dialogRef = useRef(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [prepared, setPrepared] = useState(null);
+  const [quote, setPrepared] = useState(null);
   const requestRef = useRef(null);
   const store = STORES.find((s) => s.id === storeId) ?? STORES[0];
 
   useDialogFocus(open, dialogRef, () => setOpen(false));
   const payload = useMemo(() => ({ items: items.map(({ id, qty }) => ({ id, qty })), storeId, mode, ...form }), [items, storeId, mode, form]);
+  const prepared = quote?.payload === payload ? quote.data : null;
   useEffect(() => {
     setPrepared(null);
     setError("");
@@ -59,7 +60,7 @@ export default function CartDrawer() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível validar o pedido.");
       if (typeof data.url !== "string" || !data.url.startsWith("https://wa.me/")) throw new Error("Resposta inválida.");
-      if (!controller.signal.aborted) setPrepared(data);
+      if (!controller.signal.aborted) setPrepared({ payload, data });
     } catch (e) {
       if (requestRef.current === controller) setError(controller.signal.aborted ? "A ligação demorou demasiado. Tenta novamente." : e.message);
     } finally {
@@ -86,7 +87,7 @@ export default function CartDrawer() {
             aria-label="O teu pedido"
             data-testid="cart-drawer"
             data-lenis-prevent
-            className="fixed inset-y-0 right-0 z-[80] flex w-full max-w-[480px] flex-col border-l border-white/10 bg-asphalt text-white"
+            className="alitas-order-drawer fixed inset-y-0 right-0 z-[80] flex w-full max-w-[480px] flex-col border-l border-white/10 bg-asphalt text-white"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -113,11 +114,11 @@ export default function CartDrawer() {
                 </button>
               </div>
             ) : (
-              <div className="flex-1 overflow-y-auto px-6 pb-8">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8">
                 <ul className="mt-4 flex flex-col gap-3">
                   <AnimatePresence initial={false}>
                     {items.map((i) => (
-                      <motion.li key={i.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60, height: 0 }} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-white/10 bg-asphalt-2 p-3" data-testid={`cart-item-${i.id}`}>
+                      <motion.li key={i.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60, height: 0 }} className="alitas-order-row grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-white/10 bg-asphalt-2 p-3" data-testid={`cart-item-${i.id}`}>
                         <img src={i.img} alt="" className="h-16 w-16 rounded-xl object-cover" />
                         <div className="min-w-0">
                           <p className="truncate font-display text-xl font-extrabold uppercase italic leading-tight">{i.name}</p>
@@ -128,7 +129,7 @@ export default function CartDrawer() {
                             {i.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                           </button>
                           <span className="w-7 text-center font-mono" data-testid={`cart-qty-${i.id}`}>{i.qty}</span>
-                          <button type="button" aria-label={`Mais ${i.name}`} disabled={i.qty >= MAX_QUANTITY || count >= 100} onClick={() => adjustQty(i.id, 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow">
+                          <button type="button" aria-label={`Mais ${i.name}`} disabled={i.qty >= MAX_QUANTITY || count >= MAX_CART_ITEMS} onClick={() => adjustQty(i.id, 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow">
                             <Plus className="h-4 w-4" />
                           </button>
                         </div>
@@ -205,7 +206,7 @@ export default function CartDrawer() {
                 <AnimatePresence>
                   {preview && (
                     <motion.pre initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-3 overflow-hidden whitespace-pre-wrap rounded-xl bg-[#0b3b2e] p-4 font-sans text-sm text-zinc-100" data-testid="cart-preview">
-                      {message}
+                      {prepared?.message ?? message}
                     </motion.pre>
                   )}
                 </AnimatePresence>

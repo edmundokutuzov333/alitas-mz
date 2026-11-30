@@ -22,14 +22,14 @@ function IngredientLayer({ l, i, progress }) {
             rotate: useTransform(progress, [0, 1], [i % 2 ? 12 : -12, i % 2 ? -4 : 4]),
           }}
         >
-          <img src={l.img} alt={l.alt} className="aspect-square w-full object-cover" />
+          <img src={l.img} loading="lazy" decoding="async" alt={l.alt} className="aspect-square w-full object-cover" />
           <figcaption className="bg-asphalt px-2 py-1 text-center font-display text-sm font-extrabold uppercase italic text-alitas-yellow">{l.label}</figcaption>
         </motion.figure>);
 }
 
 function Layers({ combo, progress }) {
   return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-[420px]" style={{ perspective: 1200 }}>
+    <div className="relative mx-auto aspect-[4/5] w-[78%] max-w-[420px]" style={{ perspective: 1200 }}>
       <motion.img
         src={combo.poster}
         alt={`Cartaz oficial do ${combo.title.join(" ")} do Alitas`}
@@ -47,7 +47,7 @@ function ComboPanel({ combo, index, globalProgress }) {
   const red = combo.theme === "red";
   const item = { id: combo.id, name: combo.title.join(" "), price: combo.price, img: combo.poster };
   return (
-    <div className="relative grid h-full w-full items-center gap-10 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:py-0">
+    <div className="relative mx-auto grid h-full w-full max-w-[1440px] items-center gap-10 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:py-0">
       <div className="relative z-10">
         <p className="font-mono text-xs tracking-[0.3em] text-alitas-yellow">
           COMBO EM DESTAQUE · 0{index + 1}/0{COMBOS.length}
@@ -110,7 +110,7 @@ export default function Combos() {
       <div className={reduced ? "hidden" : "sticky top-0 hidden h-screen overflow-hidden lg:block"}>
         <motion.div className="flex h-full" style={{ x, width: `${COMBOS.length * 100}%` }}>
           {COMBOS.map((c, i) => (
-            <div key={c.id} className="mx-auto h-full max-w-[1440px] pt-16" style={{ width: `${100 / COMBOS.length}%` }}>
+            <div key={c.id} className="h-full shrink-0 pt-16" style={{ width: `${100 / COMBOS.length}%` }}>
               <ComboPanel combo={c} index={i} globalProgress={smooth} />
             </div>
           ))}

@@ -11,6 +11,7 @@ export function FlameTrail({ hostRef }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!host || !c || !fine || reduce) return undefined;
     const ctx = c.getContext("2d");
+    if (!ctx) return undefined;
     const P = [];
     let raf = 0;
     let running = false;
@@ -22,8 +23,9 @@ export function FlameTrail({ hostRef }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     size();
-    const ro = new ResizeObserver(size);
-    ro.observe(host);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(size);
+    ro?.observe(host);
+    if (!ro) window.addEventListener("resize", size);
 
     const tick = (t) => {
       const dt = Math.min((t - last) / 1000, 0.05);
@@ -83,7 +85,8 @@ export function FlameTrail({ hostRef }) {
     host.addEventListener("pointermove", onMove);
     return () => {
       host.removeEventListener("pointermove", onMove);
-      ro.disconnect();
+      ro?.disconnect();
+      window.removeEventListener("resize", size);
       cancelAnimationFrame(raf);
     };
   }, [hostRef]);

@@ -1,0 +1,42 @@
+/* Alitas motion language: directional heat, restrained surface feedback and mobile safeguards. */
+.alitas-heat-horizon {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden;
+  opacity:.64; isolation:isolate;
+}
+.alitas-heat-horizon i {
+  position:absolute; width:78%; height:30%; left:12%; bottom:-17%;
+  border-radius:50%; background:radial-gradient(ellipse,rgba(255,104,20,.42),rgba(230,38,31,.15) 45%,transparent 72%);
+  transform-origin:center; animation:alitas-heat-breathe 7s ease-in-out infinite alternate;
+}
+.alitas-heat-horizon i:nth-child(2) {left:44%; width:56%; bottom:-13%; animation-delay:-2.4s; opacity:.7}
+.alitas-heat-horizon i:nth-child(3) {left:-15%; bottom:-18%; animation-delay:-4.8s; opacity:.55}
+@keyframes alitas-heat-breathe {
+  0% {transform:translate3d(-9%,0,0) scale(.95);opacity:.45}
+  100% {transform:translate3d(10%,-14%,0) scale(1.15);opacity:1}
+}
+.alitas-product-window::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,212,0,.17) 49%,transparent 66%);
+  transform:translateX(-110%); opacity:0;
+}
+.alitas-menu-product:focus-within .alitas-product-window::after { animation:alitas-product-flash .65s ease-out }
+@media(hover:hover) and (pointer:fine) {
+  .alitas-menu-product:hover .alitas-product-window::after { animation:alitas-product-flash .65s ease-out }
+}
+@keyframes alitas-product-flash { 0%{transform:translateX(-110%);opacity:0} 35%{opacity:1} 100%{transform:translateX(110%);opacity:0} }
+.alitas-order-drawer { padding-bottom:env(safe-area-inset-bottom,0px); }
+.alitas-order-drawer footer { flex-shrink:0; }
+.alitas-order-drawer pre { overflow-wrap:anywhere; }
+.App :focus-visible { outline:2px solid #ffd400; outline-offset:4px; }
+.App button:disabled { cursor:not-allowed; }
+@media(max-width:380px) {
+  .alitas-order-drawer header,.alitas-order-drawer footer { padding-inline:14px; }
+  .alitas-order-row { grid-template-columns:48px minmax(0,1fr) auto; gap:6px; padding:8px; }
+  .alitas-order-row img { width:48px;height:48px; }
+  .alitas-order-row button { width:32px;height:32px; }
+  .alitas-heat-horizon { opacity:.38; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .App *, .App *::before, .App *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
+  .alitas-heat-horizon { display:none; }
+}

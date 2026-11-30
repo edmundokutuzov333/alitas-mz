@@ -1,4 +1,4 @@
-import { formatMT } from "./format";
+import { formatMT } from "./format.js";
 
 const digits = (n) => String(n).replace(/\D/g, "");
 export const telLink = (n) => `tel:+${digits(n)}`;

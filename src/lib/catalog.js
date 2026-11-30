@@ -31,7 +31,7 @@ export function changeCart(items, id, delta) {
   const current = cart.find((row) => row.id === id)?.qty ?? 0;
   const total = cart.reduce((sum, row) => sum + row.qty, 0);
   const qty = Math.max(0, Math.min(MAX_QUANTITY, MAX_CART_ITEMS - total + current, current + delta));
-  return normalizeCart([...cart.filter((row) => row.id !== id), ...(qty ? [{ id, qty }] : [])]);
+  return normalizeCart(current ? cart.map((row) => row.id === id ? { id, qty } : row) : [...cart, { id, qty }]);
 }
 
 export function summarizeCart(items) {
