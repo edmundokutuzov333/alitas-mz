@@ -148,7 +148,7 @@ test("real-motion mobile product selection never overlays the open checkout", as
       const drawer = document.querySelector('[data-testid="cart-drawer"]');
       const toast = [...document.querySelectorAll("[data-sonner-toast]")].find(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.height>0 && getComputedStyle(el).visibility!=="hidden" && getComputedStyle(el).opacity!=="0";});
       const toaster = document.querySelector("[data-sonner-toaster]");
-      const flight = [...document.querySelectorAll(".pointer-events-none.fixed")].find(el=>el.className.includes("z-[90]") && el.querySelector("img"));
+      const flight = document.querySelector('[data-testid="cart-flight-layer"] img');
       return {drawerZ:getComputedStyle(drawer).zIndex,toastZ:toaster?getComputedStyle(toaster).zIndex:null,toastVisible:!!toast,flightVisible:!!flight,toastOverDrawer:!!toast && !!toaster && Number(getComputedStyle(toaster).zIndex)>Number(getComputedStyle(drawer).zIndex)};
     });
     console.log("Checkout layering:", JSON.stringify(visual));
@@ -156,5 +156,60 @@ test("real-motion mobile product selection never overlays the open checkout", as
     assert.equal(visual.flightVisible,false,"Product animation remains above checkout");
     await page.getByTestId("cart-close").click();
     await drawer.waitFor({state:"detached"});
+    await page.locator(".App[data-overlay-active]").waitFor({state:"detached"});
+    assert.equal(await page.getByTestId("cart-drawer-trigger").evaluate(el => el===document.activeElement),true);
+    assert.equal(await page.getByTestId("cart-count-badge").textContent(),"1");
   } finally { await context.close(); }
 });
+
+async function assertClickable(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  await locator.click({ trial:true, timeout:8000 });
+  const hit=await locator.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    const top=document.elementFromPoint(x,y);
+    return {ok:!!top && el.contains(top),target:top?.outerHTML.slice(0,240),rect:[r.x,r.y,r.width,r.height]};
+  });
+  assert.ok(hit.ok,JSON.stringify(hit));
+}
+for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]) {
+  test(`checkout geometry and multi-product changes ${width}x${height}`, async () => {
+    const context=await browser.newContext({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:"reduce"});
+    try {
+      const page=await context.newPage();
+      await enter(page);
+      await page.getByTestId("menu-category-tab-burgers").click();
+      const add=page.getByTestId("menu-item-add-mexican-burger");
+      await assertClickable(add); await add.click();
+      await page.getByTestId("menu-item-add-picanha-burger").click();
+      await page.getByTestId("cart-drawer-trigger").click();
+      const drawer=page.getByTestId("cart-drawer");await drawer.waitFor();
+      const geometry=await drawer.evaluate(el=>{
+        const r=el.getBoundingClientRect(),header=el.querySelector("header").getBoundingClientRect(),body=el.querySelector("[data-testid=cart-scroll-region]").getBoundingClientRect(),footer=el.querySelector("footer").getBoundingClientRect();
+        return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:innerWidth,h:innerHeight,headerBottom:header.bottom,bodyTop:body.top,bodyBottom:body.bottom,footerTop:footer.top,bodyHeight:body.height,overflow:el.scrollWidth-el.clientWidth};
+      });
+      assert.ok(geometry.left>=-1&&geometry.right<=geometry.w+1&&geometry.top>=-1&&geometry.bottom<=geometry.h+1,JSON.stringify(geometry));
+      assert.ok(geometry.headerBottom<=geometry.bodyTop+1&&geometry.bodyBottom<=geometry.footerTop+1&&geometry.bodyHeight>50&&geometry.overflow<=1,JSON.stringify(geometry));
+      const plus=page.getByRole("button",{name:"Mais Mexican Burger",exact:true});await assertClickable(plus);await plus.click();
+      assert.equal(await page.getByTestId("cart-qty-mexican-burger").textContent(),"2");
+      assert.match(await page.getByTestId("cart-subtotal").textContent(),/1[.\s]?350/);
+      await page.getByRole("button",{name:"Menos Picanha Burger",exact:true}).click();
+      await page.getByTestId("cart-item-picanha-burger").waitFor({state:"detached"});
+      const store=page.getByTestId("cart-store-alitas-jardim");await assertClickable(store);await store.click();
+      await page.getByRole("button",{name:"Levantamento",exact:true}).click();
+      await page.getByLabel("Nome",{exact:true}).fill("Teste de layout");
+      if(width===320){await page.setViewportSize({width,height:340});}
+      const validate=page.getByTestId("cart-validate");await assertClickable(validate);await validate.click();
+      const send=page.getByTestId("cart-send");await send.waitFor();await assertClickable(send);
+      assert.match(decodeURIComponent(await send.getAttribute("href")),/900 MT/);
+      await page.getByRole("button",{name:"Mais Mexican Burger",exact:true}).click();
+      await send.waitFor({state:"detached"});
+      await page.getByTestId("cart-close").click();
+      await drawer.waitFor({state:"detached"});
+      await page.locator(".App[data-overlay-active]").waitFor({state:"detached"});
+      assert.equal(await page.getByTestId("cart-count-badge").textContent(),"3");
+      assert.notEqual(await page.evaluate(()=>document.documentElement.style.overflow),"hidden");
+    } finally {await context.close();}
+  });
+}

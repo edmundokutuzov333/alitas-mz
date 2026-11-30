@@ -26,7 +26,7 @@ function Step({ n, title, children }) {
 }
 
 export default function CartDrawer() {
-  const { items, open, setOpen, adjustQty, clear, count, subtotal, pending } = useCart();
+  const { items, open, cartActive, setOpen, finishClose, adjustQty, clear, count, subtotal, pending } = useCart();
   const now = useMaputoNow();
   const [storeId, setStoreId] = useState(STORES[0].id);
   const [mode, setMode] = useState("delivery");
@@ -39,7 +39,22 @@ export default function CartDrawer() {
   const requestRef = useRef(null);
   const store = STORES.find((s) => s.id === storeId) ?? STORES[0];
 
-  useDialogFocus(open, dialogRef, () => setOpen(false));
+  useDialogFocus(open, dialogRef, () => setOpen(false), { restore: false });
+  useEffect(() => {
+    if (!cartActive) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      const root = document.documentElement;
+      if (Math.abs(viewport.scale - 1) > 0.02) { root.style.removeProperty("--alitas-drawer-height"); root.style.removeProperty("--alitas-drawer-top"); return; }
+      root.style.setProperty("--alitas-drawer-height", viewport.height + "px");
+      root.style.setProperty("--alitas-drawer-top", viewport.offsetTop + "px");
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => { viewport.removeEventListener("resize",update); viewport.removeEventListener("scroll",update); document.documentElement.style.removeProperty("--alitas-drawer-height"); document.documentElement.style.removeProperty("--alitas-drawer-top"); };
+  }, [cartActive]);
   const payload = useMemo(() => ({ items: items.map(({ id, qty }) => ({ id, qty })), storeId, mode, ...form }), [items, storeId, mode, form]);
   const prepared = quote?.payload === payload ? quote.data : null;
   useEffect(() => {
@@ -74,10 +89,10 @@ export default function CartDrawer() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={finishClose}>
       {open && (
         <>
-          <motion.div key="scrim" className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+          <motion.div key="scrim" data-testid="cart-scrim" aria-hidden="true" className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
           <motion.aside
             key="drawer"
             ref={dialogRef}
@@ -93,8 +108,8 @@ export default function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 260, damping: 32 }}
           >
-            <header className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-              <h2 className="font-display text-4xl font-black uppercase italic leading-none">
+            <header className="alitas-order-header flex items-center justify-between border-b border-white/10 px-6 py-5">
+              <h2 className="alitas-order-title font-display text-4xl font-black uppercase italic leading-none">
                 O teu pedido <span className="text-alitas-yellow">({count})</span>
               </h2>
               <button data-dialog-initial type="button" onClick={() => setOpen(false)} aria-label="Fechar pedido" className="grid h-11 w-11 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow hover:text-alitas-yellow" data-testid="cart-close">
@@ -109,22 +124,22 @@ export default function CartDrawer() {
                 </motion.div>
                 <p className="font-display text-4xl font-black uppercase italic">Ainda sem fogo?</p>
                 <p className="text-zinc-300">O teu pedido está vazio.</p>
-                <button type="button" className="btn-fire" onClick={() => { setOpen(false); setTimeout(() => scrollToId("menu"), 50); }}>
+                <button type="button" className="btn-fire" onClick={() => { setOpen(false); setTimeout(() => scrollToId("menu"), 450); }}>
                   Ver o menu
                 </button>
               </div>
             ) : (
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8">
+              <div data-testid="cart-scroll-region" className="alitas-order-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-8">
                 <ul className="mt-4 flex flex-col gap-3">
                   <AnimatePresence initial={false}>
                     {items.map((i) => (
                       <motion.li key={i.id} layout initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60, height: 0 }} className="alitas-order-row grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-white/10 bg-asphalt-2 p-3" data-testid={`cart-item-${i.id}`}>
                         <img src={i.img} alt="" className="h-16 w-16 rounded-xl object-cover" />
                         <div className="min-w-0">
-                          <p className="truncate font-display text-xl font-extrabold uppercase italic leading-tight">{i.name}</p>
+                          <p className="alitas-order-name font-display text-xl font-extrabold uppercase italic leading-tight">{i.name}</p>
                           <p className="text-sm text-alitas-yellow">{i.price != null ? formatMT(i.price * i.qty) : "Preço a confirmar"}</p>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="alitas-order-quantity flex items-center gap-1">
                           <button type="button" aria-label={`Menos ${i.name}`} onClick={() => adjustQty(i.id, -1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-red">
                             {i.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                           </button>
@@ -137,7 +152,7 @@ export default function CartDrawer() {
                     ))}
                   </AnimatePresence>
                 </ul>
-                <div className="mt-4 flex items-end justify-between">
+                <div className="alitas-order-total mt-4 flex items-end justify-between gap-2">
                   <div>
                     <p className="font-mono text-xs tracking-[0.2em] text-zinc-400">SUBTOTAL CONFIRMADO</p>
                     <motion.p key={subtotal} initial={{ scale: 1.25, color: "#FFD400" }} animate={{ scale: 1, color: "#FFFFFF" }} className="font-display text-4xl font-black italic" data-testid="cart-subtotal">
@@ -215,7 +230,7 @@ export default function CartDrawer() {
             )}
 
             {items.length > 0 && (
-              <footer className="border-t border-white/10 px-6 py-4">
+              <footer className="alitas-order-footer border-t border-white/10 px-6 py-4">
                 {prepared ? (
                   <a href={prepared.url} target="_blank" rel="noopener noreferrer" data-testid="cart-send"
                     className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#25D366] font-display text-2xl font-black uppercase italic text-asphalt hover:bg-alitas-yellow">

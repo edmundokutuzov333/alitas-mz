@@ -42,7 +42,7 @@ function AddButton({ item }) {
       disabled={!available}
       aria-label={available ? `Adicionar ${item.name} ao pedido` : `Limite atingido: ${item.name}`}
       whileTap={{ scale: 0.92 }}
-      className={`relative inline-flex h-12 shrink-0 items-center gap-2 overflow-hidden rounded-full px-5 font-display text-lg font-extrabold uppercase italic tracking-wide transition-colors ${
+      className={`alitas-product-add relative inline-flex h-12 shrink-0 items-center gap-2 overflow-hidden rounded-full px-5 font-display text-lg font-extrabold uppercase italic tracking-wide transition-colors ${
         added ? "bg-alitas-yellow text-asphalt" : "bg-alitas-red text-white hover:bg-[#ff3b2f]"
       }`}
     >
@@ -59,7 +59,7 @@ function AddButton({ item }) {
 export function MenuCard({ item, index }) {
   return (
     <motion.article
-      layout
+      layout="position"
       data-testid={`menu-item-${item.id}`}
       initial={{ opacity: 0, y: 40, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}

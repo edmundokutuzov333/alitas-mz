@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export function useDialogFocus(open, dialogRef, onClose) {
+export function useDialogFocus(open, dialogRef, onClose, { restore = true } = {}) {
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
@@ -23,6 +23,6 @@ export function useDialogFocus(open, dialogRef, onClose) {
       }
     };
     document.addEventListener("keydown", keydown);
-    return () => { document.removeEventListener("keydown", keydown); if (previous?.isConnected) previous.focus?.({ preventScroll: true }); };
-  }, [open, dialogRef]);
+    return () => { document.removeEventListener("keydown", keydown); if (restore && previous?.isConnected) requestAnimationFrame(() => { if (!previous.closest("[inert]")) previous.focus?.({ preventScroll: true }); }); };
+  }, [open, dialogRef, restore]);
 }

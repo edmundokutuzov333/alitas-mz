@@ -25,9 +25,34 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(load);
   const currentItems = useRef(items);
   const commit = useCallback((next) => { currentItems.current = next; setItems(next); }, []);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const [cartActive, setCartActive] = useState(false);
+  const openRef = useRef(false);
+  const triggerRef = useRef(null);
   const [bump, setBump] = useState(0);
   const [flights, setFlights] = useState([]);
+  const setOpen = useCallback((next) => {
+    if (next === openRef.current) return;
+    openRef.current = next;
+    if (next) {
+      triggerRef.current = document.activeElement;
+      toast.dismiss();
+      setFlights([]);
+      setCartActive(true);
+    }
+    setOpenState(next);
+  }, []);
+  const finishClose = useCallback(() => {
+    if (openRef.current) return;
+    setCartActive(false);
+    requestAnimationFrame(() => {
+      if (openRef.current || document.querySelector("[data-overlay-active]")) return;
+      const previous = triggerRef.current;
+      const fallback = document.querySelector("[data-testid=cart-drawer-trigger]");
+      const target = previous?.isConnected && previous.getClientRects().length && !previous.closest("[inert]") && previous !== document.body ? previous : fallback;
+      target?.focus({preventScroll:true});
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -41,18 +66,19 @@ export function CartProvider({ children }) {
     const prev = currentItems.current;
     const next = changeCart(prev, p.id, 1);
     if (summarizeCart(next).count === summarizeCart(prev).count) {
-      toast.error("Limite de produtos atingido.");
+      toast.error("Limite de produtos atingido.", { id: "alitas-cart-feedback" });
       return false;
     }
     commit(next);
     sfx.sizzle();
     toast(`${p.name} no pedido`, {
+      id: "alitas-cart-feedback",
       description: p.price != null ? formatMT(p.price) : "Preço a confirmar pela loja",
       action: { label: "Ver pedido", onClick: () => setOpen(true) },
       duration: 2200,
     });
     return true;
-  }, [commit]);
+  }, [commit, setOpen]);
 
   const fly = useCallback(
     (el, p) => {
@@ -89,8 +115,8 @@ export function CartProvider({ children }) {
   const canAdd = useCallback((id) => (items.find((row) => row.id === id)?.qty ?? 0) < MAX_QUANTITY && summarizeCart(items).count < MAX_CART_ITEMS, [items]);
 
   const value = useMemo(() => {
-    return { items, open, setOpen, bump, flights, fly, land, adjustQty, clear, canAdd, ...summarizeCart(items) };
-  }, [items, open, bump, flights, fly, land, adjustQty, clear, canAdd]);
+    return { items, open, cartActive, setOpen, finishClose, bump, flights, fly, land, adjustQty, clear, canAdd, ...summarizeCart(items) };
+  }, [items, open, cartActive, setOpen, finishClose, bump, flights, fly, land, adjustQty, clear, canAdd]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

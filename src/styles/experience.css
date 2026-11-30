@@ -78,3 +78,51 @@ html, body { max-width:100%; overflow-x:clip; }
 .alitas-menu-actions button:disabled,.App button:disabled {opacity:.55;cursor:not-allowed}
 @media(pointer:coarse) {.alitas-cursor-glow {display:none}}
 @media(max-width:420px) {.alitas-menu-filters label {flex:1 1 130px;max-width:none}.alitas-menu-actions {gap:8px}.alitas-menu-actions button {max-width:100%;padding-inline:12px}}
+
+/* Single, explicit layer hierarchy: visual effects < notifications < header < dialogs. */
+.App .grain { z-index:30; }
+.alitas-cart-flight { z-index:35; }
+.App [data-sonner-toaster] { z-index:45 !important; }
+.App[data-overlay-active] .alitas-notifications { visibility:hidden;pointer-events:none; }
+.App[data-overlay-active] .alitas-notifications * { pointer-events:none!important; }
+html { scroll-padding-top:88px; scroll-padding-bottom:24px; }
+.alitas-product-add { scroll-margin-block:12px; }
+.alitas-menu-product { min-width:0; }
+.alitas-order-drawer { z-index:80; bottom:auto; top:var(--alitas-drawer-top,0px); height:var(--alitas-drawer-height,100dvh); max-width:min(480px,100%); min-width:0; overflow:hidden; }
+.alitas-order-header { flex:0 0 auto; gap:12px; }
+.alitas-order-header button { flex:0 0 44px; min-width:44px; }
+.alitas-order-title { min-width:0; overflow-wrap:anywhere; }
+.alitas-order-body { min-height:0; min-width:0; overflow-x:hidden; overscroll-behavior:contain; scroll-padding:12px; }
+.alitas-order-row { min-width:0; overflow:hidden; }
+.alitas-order-name { overflow-wrap:anywhere; white-space:normal; }
+.alitas-order-quantity { flex-shrink:0; }
+.alitas-order-quantity button { flex-shrink:0; touch-action:manipulation; }
+.alitas-order-total { flex-wrap:wrap; }
+.alitas-order-footer { flex:0 0 auto; max-height:40%; overflow-y:auto; overscroll-behavior:contain; }
+.alitas-order-footer > a,.alitas-order-footer > button { min-height:48px; height:auto; padding:10px; white-space:normal; text-align:center; }
+.alitas-mobile-dock { bottom:max(12px,env(safe-area-inset-bottom)); }
+@media(max-width:767px) {
+  html { scroll-padding-top:80px;scroll-padding-bottom:100px; }
+  .alitas-product-add { scroll-margin-block:14px; }
+  .alitas-order-body { padding-inline:16px; }
+  .alitas-order-header { padding:14px 16px; }
+  .alitas-order-title { font-size:clamp(1.6rem,8vw,2.25rem); }
+  .alitas-order-row { grid-template-columns:48px minmax(0,1fr) auto; gap:8px; padding:10px; }
+  .alitas-order-row img {width:48px;height:48px;}
+  .alitas-order-quantity {gap:2px;}
+  .alitas-order-quantity button {width:36px;height:36px;}
+  .alitas-order-quantity span {width:22px;}
+  .alitas-order-name {font-size:1rem;}
+  .alitas-order-footer {padding:10px 14px;}
+}
+@media(max-width:359px) {
+  .alitas-order-row {grid-template-columns:40px minmax(0,1fr);gap:8px;}
+  .alitas-order-row img {width:40px;height:40px;}
+  .alitas-order-quantity {grid-column:2;justify-self:end;}
+}
+@media(max-height:450px) {
+  .alitas-order-header {padding-block:6px;}
+  .alitas-order-title {font-size:1.4rem;}
+  .alitas-order-footer {max-height:38%;padding-block:6px;}
+  .alitas-order-footer p {margin-top:4px;}
+}

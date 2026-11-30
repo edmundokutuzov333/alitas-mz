@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 export default function FlyLayer() {
   const { flights, land } = useCart();
   return (
-    <div className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
+    <div data-testid="cart-flight-layer" className="alitas-cart-flight pointer-events-none fixed inset-0" aria-hidden="true">
       {flights.map((f) => {
         const midX = (f.from.x + f.to.x) / 2;
         const midY = Math.min(f.from.y, f.to.y) - 140;

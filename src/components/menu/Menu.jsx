@@ -96,7 +96,7 @@ export default function Menu() {
         </div>
         <p role="status" className="mt-3 font-mono text-xs text-zinc-400">{items.length} {items.length === 1 ? "produto" : "produtos"}</p>
         {!items.length && !showDesserts && <div className="mt-6 rounded-2xl border border-white/15 p-6"><p>Nenhum produto encontrado.</p><button type="button" onClick={reset} className="mt-3 text-alitas-yellow underline">Ver todo o menu</button></div>}
-        <motion.div layout className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="menu-grid">
+        <motion.div layout="position" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="menu-grid">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((item, i) => (
               <MenuCard key={item.id} item={item} index={i} />

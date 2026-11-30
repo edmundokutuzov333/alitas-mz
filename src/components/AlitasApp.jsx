@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import { MotionConfig, useReducedMotion } from "framer-motion";
 import "lenis/dist/lenis.css";
 import { Toaster } from "@/components/ui/sonner";
+import { toast } from "sonner";
 import { SoundProvider } from "@/context/SoundContext";
 import { CartProvider, useCart } from "@/context/CartContext";
 import { scroller } from "@/lib/scroll";
@@ -42,7 +43,8 @@ const markIntroSeen = () => {
 function useSmoothScroll(paused) {
   const reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce) return undefined;
+    // Touch devices retain native scroll; Lenis can fight browser auto-scroll and fixed controls.
+    if (reduce || window.matchMedia("(pointer: coarse)").matches) return undefined;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
     scroller.lenis = lenis;
     let id = requestAnimationFrame(function raf(t) {
@@ -70,12 +72,14 @@ function useSmoothScroll(paused) {
 }
 
 function Site() {
-  const { open: cartOpen } = useCart();
+  const { cartActive } = useCart();
   const [intro, setIntro] = useState(() => ({ open: true, short: hasSeenIntro(), key: 0 }));
   const [ready, setReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useSmoothScroll(intro.open || cartOpen || menuOpen);
+  const overlayActive = intro.open || cartActive || menuOpen;
+  useSmoothScroll(overlayActive);
+  useEffect(() => { if (overlayActive) toast.dismiss(); }, [overlayActive]);
 
   const finishIntro = useCallback(() => {
     markIntroSeen();
@@ -92,15 +96,15 @@ function Site() {
   }, []);
 
   return (
-    <div className="App">
+    <div className="App" data-overlay-active={overlayActive ? "true" : undefined}>
       {intro.open && <Ignition key={intro.key} short={intro.short} onDone={finishIntro} />}
-      {!intro.open && !cartOpen && !menuOpen && <a className="alitas-skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus({ preventScroll: true }); scroller.lenis?.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); }}>Ir para o conteúdo</a>}
+      {!overlayActive && <a className="alitas-skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus({ preventScroll: true }); scroller.lenis?.scrollTo(0, { immediate: true, force: true }); window.scrollTo(0, 0); }}>Ir para o conteúdo</a>}
       <div className="grain" aria-hidden="true" />
       <ScrollProgress />
-      {!intro.open && !cartOpen && !menuOpen && <EmberField />}
+      {!overlayActive && <EmberField />}
       <CursorGlow />
-      <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartOpen} />
-      <main id="main-content" tabIndex={-1} inert={intro.open || cartOpen || menuOpen ? true : undefined} aria-hidden={intro.open || cartOpen || menuOpen ? true : undefined}>
+      <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartActive} />
+      <main id="main-content" tabIndex={-1} inert={overlayActive ? true : undefined} aria-hidden={overlayActive ? true : undefined}>
         <Hero ready={ready} />
         <Marquee />
         <Combos />
@@ -111,11 +115,13 @@ function Site() {
         <Reveal><Halal /></Reveal>
         <Reveal><SocialWall /></Reveal>
       </main>
-      <div inert={intro.open || cartOpen || menuOpen ? true : undefined}><Reveal><Footer onReplay={replayIntro} /></Reveal></div>
+      <div inert={overlayActive ? true : undefined}><Reveal><Footer onReplay={replayIntro} /></Reveal></div>
       <CartDrawer />
-      <FlyLayer />
-      <div inert={intro.open || cartOpen || menuOpen ? true : undefined}><MobileDock /></div>
-      <Toaster theme="dark" position="top-center" />
+      {!overlayActive && <FlyLayer />}
+      <div inert={overlayActive ? true : undefined}><MobileDock /></div>
+      <div className="alitas-notifications" inert={overlayActive ? true : undefined} aria-hidden={overlayActive ? true : undefined}>
+        <Toaster theme="dark" position="top-center" visibleToasts={1} offset={{top:88}} mobileOffset={{top:76,left:12,right:12}} />
+      </div>
     </div>
   );
 }
