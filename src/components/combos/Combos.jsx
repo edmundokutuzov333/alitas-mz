@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useState } from "react";
 import { ArrowDown, Plus } from "lucide-react";
 import { COMBOS } from "@/data/brand";
@@ -9,18 +9,9 @@ import { formatMT } from "@/lib/format";
 
 const ease = [0.16, 1, 0.3, 1];
 
-function Layers({ combo, progress }) {
-  return (
-    <div className="relative mx-auto aspect-[4/5] w-full max-w-[420px]" style={{ perspective: 1200 }}>
-      <motion.img
-        src={combo.poster}
-        alt={`Cartaz oficial do ${combo.title.join(" ")} do Alitas`}
-        className="absolute inset-0 h-full w-full rounded-[2rem] border-[3px] border-asphalt object-cover shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)]"
-        style={{ rotate: useTransform(progress, [0, 1], [-6, 4]), scale: useTransform(progress, [0, 0.5, 1], [0.92, 1, 0.96]) }}
-      />
-      {combo.layers.map((l, i) => (
-        <motion.figure
-          key={l.label}
+function IngredientLayer({ l, i, progress }) {
+  return (<motion.figure
+          
           className="absolute w-[44%] overflow-hidden rounded-2xl border-2 border-alitas-yellow bg-asphalt-2 shadow-[0_20px_50px_rgba(0,0,0,.7)]"
           style={{
             left: i === 1 ? "auto" : "-12%",
@@ -33,13 +24,25 @@ function Layers({ combo, progress }) {
         >
           <img src={l.img} alt={l.alt} className="aspect-square w-full object-cover" />
           <figcaption className="bg-asphalt px-2 py-1 text-center font-display text-sm font-extrabold uppercase italic text-alitas-yellow">{l.label}</figcaption>
-        </motion.figure>
-      ))}
+        </motion.figure>);
+}
+
+function Layers({ combo, progress }) {
+  return (
+    <div className="relative mx-auto aspect-[4/5] w-full max-w-[420px]" style={{ perspective: 1200 }}>
+      <motion.img
+        src={combo.poster}
+        alt={`Cartaz oficial do ${combo.title.join(" ")} do Alitas`}
+        className="absolute inset-0 h-full w-full rounded-[2rem] border-[3px] border-asphalt object-cover shadow-[0_40px_80px_-20px_rgba(0,0,0,.85)]"
+        style={{ rotate: useTransform(progress, [0, 1], [-6, 4]), scale: useTransform(progress, [0, 0.5, 1], [0.92, 1, 0.96]) }}
+      />
+      {combo.layers.map((l, i) => <IngredientLayer key={l.label} l={l} i={i} progress={progress} />)}
     </div>
   );
 }
 
-function ComboPanel({ combo, index, progress }) {
+function ComboPanel({ combo, index, globalProgress }) {
+  const progress = useTransform(globalProgress, [index / COMBOS.length, (index + 1) / COMBOS.length], [0, 1]);
   const { fly } = useCart();
   const red = combo.theme === "red";
   const item = { id: combo.id, name: combo.title.join(" "), price: combo.price, img: combo.poster };
@@ -94,21 +97,21 @@ export default function Combos() {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
-  const x = useTransform(smooth, [0.1, 0.9], ["0%", `-${(COMBOS.length - 1) * 100}%`]);
-  const local = COMBOS.map((_, i) => useTransform(smooth, [i / COMBOS.length, (i + 1) / COMBOS.length], [0, 1]));
+  const reduced = useReducedMotion();
+  const x = useTransform(smooth, [0.1, 0.9], ["0%", `-${((COMBOS.length - 1) / COMBOS.length) * 100}%`]);
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
   const [current, setCurrent] = useState(0);
   useMotionValueEvent(smooth, "change", (v) => setCurrent(Math.min(COMBOS.length - 1, Math.round(v * (COMBOS.length - 1)))));
 
   return (
-    <section ref={ref} className="relative lg:h-[260vh]" id="combos" aria-label="Combos em destaque">
+    <section ref={ref} className={reduced ? "relative" : "relative lg:h-[260vh]"} id="combos" aria-label="Combos em destaque">
       <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
       {/* Desktop: pinned horizontal track driven by scroll */}
-      <div className="sticky top-0 hidden h-screen overflow-hidden lg:block">
+      <div className={reduced ? "hidden" : "sticky top-0 hidden h-screen overflow-hidden lg:block"}>
         <motion.div className="flex h-full" style={{ x, width: `${COMBOS.length * 100}%` }}>
           {COMBOS.map((c, i) => (
             <div key={c.id} className="mx-auto h-full max-w-[1440px] pt-16" style={{ width: `${100 / COMBOS.length}%` }}>
-              <ComboPanel combo={c} index={i} progress={local[i]} />
+              <ComboPanel combo={c} index={i} globalProgress={smooth} />
             </div>
           ))}
         </motion.div>
@@ -123,10 +126,10 @@ export default function Combos() {
         </div>
       </div>
       {/* Mobile / tablet: stacked panels */}
-      <div className="lg:hidden">
+      <div className={reduced ? "" : "lg:hidden"}>
         {COMBOS.map((c, i) => (
           <div key={c.id} className="relative">
-            <ComboPanel combo={c} index={i} progress={local[i]} />
+            <ComboPanel combo={c} index={i} globalProgress={smooth} />
             {i < COMBOS.length - 1 && <StarIcon className="mx-auto h-8 w-8 text-alitas-red" />}
           </div>
         ))}

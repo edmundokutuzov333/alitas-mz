@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { MAX_QUANTITY } from "@/lib/catalog";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Bike, Minus, Plus, Store, Trash2, X } from "lucide-react";
 import { STORES } from "@/data/brand";
 import { useCart } from "@/context/CartContext";
 import { ChiliIcon, WhatsAppIcon } from "@/components/icons";
 import { formatMT } from "@/lib/format";
-import { buildOrderMessage, waLink } from "@/lib/whatsapp";
+import { buildOrderMessage } from "@/lib/whatsapp";
 import { storeStatus } from "@/lib/hours";
 import { useMaputoNow } from "@/hooks/useMaputoNow";
 import { scrollToId } from "@/lib/scroll";
@@ -24,26 +26,47 @@ function Step({ n, title, children }) {
 }
 
 export default function CartDrawer() {
-  const { items, open, setOpen, setQty, clear, count, subtotal, pending } = useCart();
+  const { items, open, setOpen, adjustQty, clear, count, subtotal, pending } = useCart();
   const now = useMaputoNow();
   const [storeId, setStoreId] = useState(STORES[0].id);
   const [mode, setMode] = useState("delivery");
   const [form, setForm] = useState({ name: "", bairro: "", address: "", notes: "" });
   const [preview, setPreview] = useState(false);
-  const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [prepared, setPrepared] = useState(null);
+  const requestRef = useRef(null);
   const store = STORES.find((s) => s.id === storeId) ?? STORES[0];
 
+  useDialogFocus(open, dialogRef, () => setOpen(false));
+  const payload = useMemo(() => ({ items: items.map(({ id, qty }) => ({ id, qty })), storeId, mode, ...form }), [items, storeId, mode, form]);
   useEffect(() => {
-    if (!open) return undefined;
-    const prev = document.activeElement;
-    closeRef.current?.focus();
-    const key = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", key);
-    return () => {
-      window.removeEventListener("keydown", key);
-      prev?.focus?.();
-    };
-  }, [open, setOpen]);
+    setPrepared(null);
+    setError("");
+    setSending(false);
+    return () => { const old = requestRef.current; requestRef.current = null; old?.abort(); };
+  }, [payload, open]);
+  const prepare = async () => {
+    if (requestRef.current && !requestRef.current.signal.aborted) requestRef.current.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setSending(true);
+    setError("");
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch("/api/order/prepare", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload), signal: controller.signal });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Não foi possível validar o pedido.");
+      if (typeof data.url !== "string" || !data.url.startsWith("https://wa.me/")) throw new Error("Resposta inválida.");
+      if (!controller.signal.aborted) setPrepared(data);
+    } catch (e) {
+      if (requestRef.current === controller) setError(controller.signal.aborted ? "A ligação demorou demasiado. Tenta novamente." : e.message);
+    } finally {
+      clearTimeout(timer);
+      if (requestRef.current === controller) { requestRef.current = null; setSending(false); }
+    }
+  };
 
   const missing = !form.name.trim() || (mode === "delivery" && (!form.bairro.trim() || !form.address.trim()));
   const message = useMemo(() => buildOrderMessage({ items, store, mode, ...form }), [items, store, mode, form]);
@@ -56,6 +79,8 @@ export default function CartDrawer() {
           <motion.div key="scrim" className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
           <motion.aside
             key="drawer"
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="O teu pedido"
@@ -71,7 +96,7 @@ export default function CartDrawer() {
               <h2 className="font-display text-4xl font-black uppercase italic leading-none">
                 O teu pedido <span className="text-alitas-yellow">({count})</span>
               </h2>
-              <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Fechar pedido" className="grid h-11 w-11 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow hover:text-alitas-yellow" data-testid="cart-close">
+              <button data-dialog-initial type="button" onClick={() => setOpen(false)} aria-label="Fechar pedido" className="grid h-11 w-11 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow hover:text-alitas-yellow" data-testid="cart-close">
                 <X className="h-5 w-5" />
               </button>
             </header>
@@ -99,11 +124,11 @@ export default function CartDrawer() {
                           <p className="text-sm text-alitas-yellow">{i.price != null ? formatMT(i.price * i.qty) : "Preço a confirmar"}</p>
                         </div>
                         <div className="flex items-center gap-1">
-                          <button type="button" aria-label={`Menos ${i.name}`} onClick={() => setQty(i.id, i.qty - 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-red">
+                          <button type="button" aria-label={`Menos ${i.name}`} onClick={() => adjustQty(i.id, -1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-red">
                             {i.qty === 1 ? <Trash2 className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
                           </button>
                           <span className="w-7 text-center font-mono" data-testid={`cart-qty-${i.id}`}>{i.qty}</span>
-                          <button type="button" aria-label={`Mais ${i.name}`} onClick={() => setQty(i.id, i.qty + 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow">
+                          <button type="button" aria-label={`Mais ${i.name}`} disabled={i.qty >= MAX_QUANTITY || count >= 100} onClick={() => adjustQty(i.id, 1)} className="grid h-9 w-9 place-items-center rounded-full border border-white/20 hover:border-alitas-yellow">
                             <Plus className="h-4 w-4" />
                           </button>
                         </div>
@@ -154,23 +179,23 @@ export default function CartDrawer() {
                 <Step n="03" title="Os teus dados">
                   <label className="block text-sm text-zinc-300">
                     Nome
-                    <input className={field} value={form.name} onChange={set("name")} autoComplete="name" />
+                    <input className={field} maxLength={100} value={form.name} onChange={set("name")} autoComplete="name" />
                   </label>
                   {mode === "delivery" && (
                     <>
                       <label className="mt-3 block text-sm text-zinc-300">
                         Bairro
-                        <input className={field} value={form.bairro} onChange={set("bairro")} />
+                        <input className={field} maxLength={100} value={form.bairro} onChange={set("bairro")} />
                       </label>
                       <label className="mt-3 block text-sm text-zinc-300">
                         Morada / ponto de referência
-                        <input className={field} value={form.address} onChange={set("address")} autoComplete="street-address" />
+                        <input className={field} maxLength={250} value={form.address} onChange={set("address")} autoComplete="street-address" />
                       </label>
                     </>
                   )}
                   <label className="mt-3 block text-sm text-zinc-300">
                     Observações (opcional)
-                    <textarea className={`${field} min-h-[80px]`} value={form.notes} onChange={set("notes")} />
+                    <textarea className={`${field} min-h-[80px]`} maxLength={300} value={form.notes} onChange={set("notes")} />
                   </label>
                 </Step>
 
@@ -189,20 +214,22 @@ export default function CartDrawer() {
 
             {items.length > 0 && (
               <footer className="border-t border-white/10 px-6 py-4">
-                <a
-                  href={missing ? undefined : waLink(store.whatsapp, message)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-disabled={missing}
-                  onClick={(e) => missing && e.preventDefault()}
-                  data-testid="cart-send"
-                  className={`flex h-14 w-full items-center justify-center gap-3 rounded-full font-display text-2xl font-black uppercase italic transition-colors ${missing ? "cursor-not-allowed bg-white/10 text-zinc-500" : "bg-[#25D366] text-asphalt hover:bg-alitas-yellow"}`}
-                >
-                  <WhatsAppIcon className="h-6 w-6" /> Enviar pedido <ArrowUpRight className="h-5 w-5" />
-                </a>
-                <p className="mt-2 text-center text-xs text-zinc-400">
-                  {missing ? "Preenche o nome" + (mode === "delivery" ? ", bairro e morada" : "") + " para enviar." : `Abre o WhatsApp da ${store.name} com a mensagem pronta. O pedido só segue quando carregares em enviar.`}
+                {prepared ? (
+                  <a href={prepared.url} target="_blank" rel="noopener noreferrer" data-testid="cart-send"
+                    className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-[#25D366] font-display text-2xl font-black uppercase italic text-asphalt hover:bg-alitas-yellow">
+                    <WhatsAppIcon className="h-6 w-6" /> Abrir WhatsApp <ArrowUpRight className="h-5 w-5" />
+                  </a>
+                ) : (
+                  <button type="button" disabled={missing || sending} onClick={prepare} data-testid="cart-validate"
+                    className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-alitas-yellow font-display text-xl font-black uppercase italic text-asphalt disabled:opacity-40">
+                    {sending ? "A validar pedido…" : "Confirmar pedido"}
+                  </button>
+                )}
+                {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
+                <p role="status" className="mt-2 text-center text-xs text-zinc-300">
+                  {prepared ? "Pedido preparado. A loja confirma o preço final e a entrega no WhatsApp." : missing ? "Preenche os dados obrigatórios." : "Confirma os produtos e a loja antes de abrir o WhatsApp."}
                 </p>
+                {storeStatus(store, now).state !== "open" && <p className="mt-2 text-center text-xs text-alitas-yellow">Horário: {storeStatus(store, now).label}. A resposta depende da disponibilidade da loja.</p>}
               </footer>
             )}
           </motion.aside>

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?raw";
+import { MENU, STORES } from "../data/brand.js";
 
 // The experience relies on canvas, Web Audio, Lenis and browser storage, so it renders on the client only.
 const AlitasApp = lazy(() => import("../components/AlitasApp.jsx"));
@@ -14,17 +15,36 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Las mejores alitas picantes. Menu, combos e delivery em Maputo e Matola." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:locale", content: "pt_MZ" },
+      { property: "og:image", content: "/assets/logo.png" },
     ],
   }),
   staticData: { importedDocument: { html: { lang: "pt" }, body: {} } },
   component: Index,
 });
 
+// Useful server-rendered document while the interactive experience hydrates,
+// including direct store contacts for visitors with JavaScript disabled.
 function Splash() {
   return (
-    <div className="fixed inset-0 grid place-items-center bg-asphalt" aria-label="A acender o Alitas">
-      <img src="/assets/logo.png" alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(70vw,520px)] animate-pulse" />
-    </div>
+    <main className="min-h-screen bg-asphalt px-5 py-12 text-white" aria-label="Alitas MZ">
+      <div className="mx-auto max-w-4xl">
+        <img src="/assets/logo.png" alt="Alitas" className="w-40" width="160" />
+        <h1 className="mt-6 font-display text-5xl font-black uppercase italic">Alitas · Maputo e Matola</h1>
+        <p className="mt-4">Alitas, burgers, burritos e combos. Entrega e levantamento na loja.</p>
+        <a className="mt-6 inline-block text-alitas-yellow underline" href="#menu-inicial">Ver menu</a>
+        <section id="menu-inicial" className="mt-8">
+          <h2 className="font-display text-3xl font-bold">Menu</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {MENU.map((p) => <li key={p.id} className="rounded-xl border border-white/20 p-4"><h3 className="font-bold">{p.name}</h3><p>{p.desc}</p><p className="mt-2 text-alitas-yellow">{p.price == null ? "Preço a confirmar" : p.price + " MT"}</p></li>)}
+          </ul>
+        </section>
+        <section className="mt-8">
+          <h2 className="font-display text-3xl font-bold">Lojas e encomendas</h2>
+          <ul className="mt-4 space-y-4">{STORES.map((store) => <li key={store.id}><strong>{store.name}</strong><p>{store.hoursLabel}</p><a className="text-alitas-yellow underline" href={"https://wa.me/" + store.whatsapp.replace(/\D/g, "")}>Pedir no WhatsApp</a></li>)}</ul>
+        </section>
+      </div>
+    </main>
   );
 }
 

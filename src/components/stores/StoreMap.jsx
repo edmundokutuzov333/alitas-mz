@@ -16,9 +16,10 @@ function Pin({ store, active, label, onSelect }) {
       data-testid={`map-pin-${store.id}`}
       onClick={onSelect}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") onSelect();
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); }
       }}
-      className="cursor-pointer outline-none"
+      aria-pressed={active}
+      className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
     >
       <circle r="12" cy="-2" fill={color} className="map-ping" />
       <g transform={active ? "scale(1.25)" : undefined}>

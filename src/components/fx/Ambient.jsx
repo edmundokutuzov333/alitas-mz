@@ -20,8 +20,8 @@ export function Reveal({ children }) {
   if (reduce) return children;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 80, scale: 0.97, filter: "blur(10px)" }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      initial={{ opacity: 0.65 }}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
     >
@@ -37,7 +37,8 @@ export function EmberField() {
   useEffect(() => {
     if (reduce) return undefined;
     const cv = ref.current;
-    const ctx = cv.getContext("2d");
+    const ctx = cv?.getContext("2d");
+    if (!ctx) return undefined;
     let W = 0;
     let H = 0;
     const resize = () => {
@@ -53,11 +54,13 @@ export function EmberField() {
       lastY = window.scrollY;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    const count = Math.round(Math.min(70, W / 22));
+    const count = Math.round(Math.min(window.matchMedia("(pointer: coarse)").matches ? 28 : 60, W / 22));
     const ps = Array.from({ length: count }, () => ({ x: Math.random() * W, y: Math.random() * H, s: 0.6 + Math.random() * 1.8, v: 12 + Math.random() * 30, ph: Math.random() * 6.28 }));
     let raf = 0;
     let prev = performance.now();
     const loop = (t) => {
+      if (document.hidden) { prev = t; raf = requestAnimationFrame(loop); return; }
+      if (t - prev < 30) { raf = requestAnimationFrame(loop); return; }
       const dt = Math.min(0.05, (t - prev) / 1000);
       prev = t;
       boost *= 0.94;
@@ -88,13 +91,15 @@ export function EmberField() {
 // Warm light that follows the pointer on desktop.
 export function CursorGlow() {
   const ref = useRef(null);
+  const reduce = useReducedMotion();
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine)").matches) return undefined;
+    if (reduce || !window.matchMedia("(pointer: fine)").matches) return undefined;
     const move = (e) => {
       if (ref.current) ref.current.style.transform = `translate3d(${e.clientX - 200}px, ${e.clientY - 200}px, 0)`;
     };
     window.addEventListener("pointermove", move, { passive: true });
     return () => window.removeEventListener("pointermove", move);
-  }, []);
+  }, [reduce]);
+  if (reduce) return null;
   return <div ref={ref} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[4] h-[400px] w-[400px] rounded-full opacity-25 mix-blend-screen transition-transform duration-200 ease-out" style={{ background: "radial-gradient(circle, rgba(255,120,30,.55), transparent 65%)" }} />;
 }

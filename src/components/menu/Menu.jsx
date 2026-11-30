@@ -8,15 +8,14 @@ import { MenuCard } from "./MenuCard";
 function Tabs({ value, onChange }) {
   return (
     <div className="no-scrollbar -mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0" data-lenis-prevent-horizontal>
-      <div className="flex w-max gap-2" role="tablist" aria-label="Categorias do menu">
+      <div className="flex w-max gap-2" role="group" aria-label="Categorias do menu">
         {CATEGORIES.map((c) => {
           const active = value === c.id;
           return (
             <button
               key={c.id}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               data-testid={`menu-category-tab-${c.id}`}
               onClick={() => onChange(c.id)}
               className={`relative h-12 whitespace-nowrap rounded-full px-5 font-display text-lg font-extrabold uppercase italic tracking-wide transition-colors ${active ? "text-asphalt" : "text-zinc-200 hover:text-alitas-yellow"}`}

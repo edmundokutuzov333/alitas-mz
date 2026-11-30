@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { toast } from "sonner";
 import * as sfx from "@/lib/sfx";
 import { formatMT } from "@/lib/format";
+import { changeCart, normalizeCart, summarizeCart } from "@/lib/catalog";
 
 const CartContext = createContext(null);
 const KEY = "alitas_cart_v1";
@@ -9,7 +10,7 @@ const KEY = "alitas_cart_v1";
 const load = () => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(v) ? v.filter((i) => i?.id && i.qty > 0) : [];
+    return normalizeCart(v);
   } catch {
     return [];
   }
@@ -28,21 +29,17 @@ export function CartProvider({ children }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(items));
+      localStorage.setItem(KEY, JSON.stringify(items.map(({ id, qty }) => ({ id, qty }))));
     } catch {
       /* storage blocked */
     }
   }, [items]);
 
   const add = useCallback((p) => {
-    setItems((prev) =>
-      prev.some((i) => i.id === p.id)
-        ? prev.map((i) => (i.id === p.id ? { ...i, qty: i.qty + 1 } : i))
-        : [...prev, { id: p.id, name: p.name, price: p.price ?? null, img: p.img, qty: 1 }],
-    );
+    setItems((prev) => changeCart(prev, p.id, 1));
     sfx.sizzle();
     toast(`${p.name} no pedido`, {
-      description: p.price ? formatMT(p.price) : "Preço a confirmar pela loja",
+      description: p.price != null ? formatMT(p.price) : "Preço a confirmar pela loja",
       action: { label: "Ver pedido", onClick: () => setOpen(true) },
       duration: 2200,
     });
@@ -77,18 +74,12 @@ export function CartProvider({ children }) {
     sfx.spark();
   }, []);
 
-  const setQty = useCallback(
-    (id, qty) => setItems((prev) => (qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i)))),
-    [],
-  );
+  const adjustQty = useCallback((id, delta) => setItems((prev) => changeCart(prev, id, delta)), []);
   const clear = useCallback(() => setItems([]), []);
 
   const value = useMemo(() => {
-    const count = items.reduce((s, i) => s + i.qty, 0);
-    const subtotal = items.reduce((s, i) => s + (i.price != null ? i.price * i.qty : 0), 0);
-    const pending = items.filter((i) => i.price == null).length;
-    return { items, open, setOpen, bump, flights, fly, land, setQty, clear, count, subtotal, pending };
-  }, [items, open, bump, flights, fly, land, setQty, clear]);
+    return { items, open, setOpen, bump, flights, fly, land, adjustQty, clear, ...summarizeCart(items) };
+  }, [items, open, bump, flights, fly, land, adjustQty, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

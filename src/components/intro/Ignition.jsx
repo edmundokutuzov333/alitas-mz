@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { motion, useReducedMotion } from "framer-motion";
 import { SparkCanvas } from "./SparkCanvas";
 import { IgnTitle, StarsRow, Tagline, Wing } from "./Emblem";
@@ -162,12 +163,14 @@ export default function Ignition({ short, onDone }) {
     onDone();
   }, [onDone]);
 
+  useDialogFocus(!reduce, rootRef, skip);
   if (reduce) return <CalmIntro onSkip={skip} />;
 
   const lit = phase !== "charge";
   return (
     <motion.div
       ref={rootRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Abertura do site Alitas"

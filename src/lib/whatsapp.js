@@ -17,7 +17,7 @@ export function buildOrderMessage({ items, store, mode, name, bairro, address, n
       subtotal += i.price * i.qty;
       lines.push(`• ${i.qty}× ${i.name} — ${formatMT(i.price * i.qty)}`);
     } else {
-      pending += 1;
+      pending += i.qty;
       lines.push(`• ${i.qty}× ${i.name} — preço a confirmar`);
     }
   }

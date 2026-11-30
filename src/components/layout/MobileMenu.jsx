@@ -1,13 +1,18 @@
+import { useRef } from "react";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { SOCIALS } from "@/data/brand";
 import { SOCIAL_ICON, StarIcon } from "@/components/icons";
 
 export function MobileMenu({ open, onClose, go, links }) {
+  const dialogRef = useRef(null);
+  useDialogFocus(open, dialogRef, onClose);
   return (
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dialogRef} role="dialog" aria-modal="true" aria-label="Menu principal" tabIndex={-1}
           data-testid="mobile-menu"
           data-lenis-prevent
           className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-alitas-red px-6 pb-10 pt-5 lg:hidden"
@@ -18,7 +23,7 @@ export function MobileMenu({ open, onClose, go, links }) {
         >
           <div className="flex items-center justify-between">
             <img src="/assets/logo.png" alt="Alitas" className="h-10 w-auto" />
-            <button type="button" data-testid="mobile-menu-close" onClick={onClose} aria-label="Fechar menu" className="grid h-12 w-12 place-items-center rounded-full bg-asphalt text-white">
+            <button type="button" data-dialog-initial data-testid="mobile-menu-close" onClick={onClose} aria-label="Fechar menu" className="grid h-12 w-12 place-items-center rounded-full bg-asphalt text-white">
               <X className="h-6 w-6" />
             </button>
           </div>

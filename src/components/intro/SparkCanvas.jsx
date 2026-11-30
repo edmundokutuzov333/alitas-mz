@@ -21,7 +21,8 @@ export const SparkCanvas = forwardRef(function SparkCanvas({ heatRef, originRef 
 
   useEffect(() => {
     const cv = canvasRef.current;
-    const ctx = cv.getContext("2d");
+    const ctx = cv?.getContext("2d");
+    if (!ctx) return undefined;
     let w = 0;
     let h = 0;
     const resize = () => {
@@ -103,7 +104,8 @@ export const SparkCanvas = forwardRef(function SparkCanvas({ heatRef, originRef 
           ctx.stroke();
         }
       }
-      if (P.length > 900) P.splice(0, P.length - 900);
+      const limit = w < 768 ? 360 : 650;
+      if (P.length > limit) P.splice(0, P.length - limit);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Lenis from "lenis";
+import { MotionConfig, useReducedMotion } from "framer-motion";
 import "lenis/dist/lenis.css";
 import { Toaster } from "@/components/ui/sonner";
 import { SoundProvider } from "@/context/SoundContext";
@@ -39,8 +40,9 @@ const markIntroSeen = () => {
 };
 
 function useSmoothScroll(paused) {
+  const reduce = useReducedMotion();
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (reduce) return undefined;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
     scroller.lenis = lenis;
     let id = requestAnimationFrame(function raf(t) {
@@ -52,7 +54,7 @@ function useSmoothScroll(paused) {
       lenis.destroy();
       scroller.lenis = null;
     };
-  }, []);
+  }, [reduce]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -63,8 +65,8 @@ function useSmoothScroll(paused) {
       scroller.lenis?.start();
       root.style.overflow = "";
     }
-    return undefined;
-  }, [paused]);
+    return () => { root.style.overflow = ""; };
+  }, [paused, reduce]);
 }
 
 function Site() {
@@ -94,10 +96,10 @@ function Site() {
       {intro.open && <Ignition key={intro.key} short={intro.short} onDone={finishIntro} />}
       <div className="grain" aria-hidden="true" />
       <ScrollProgress />
-      <EmberField />
+      {!intro.open && <EmberField />}
       <CursorGlow />
       <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
-      <main>
+      <main inert={intro.open || cartOpen || menuOpen ? true : undefined}>
         <Hero ready={ready} />
         <Marquee />
         <Combos />
@@ -119,10 +121,12 @@ function Site() {
 
 export default function App() {
   return (
-    <SoundProvider>
-      <CartProvider>
-        <Site />
-      </CartProvider>
-    </SoundProvider>
+    <MotionConfig reducedMotion="user">
+      <SoundProvider>
+        <CartProvider>
+          <Site />
+        </CartProvider>
+      </SoundProvider>
+    </MotionConfig>
   );
 }
