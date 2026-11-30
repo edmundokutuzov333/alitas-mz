@@ -100,10 +100,10 @@ function FireCanvas() {
 
     const spawn = (k) => {
       // intensity ramps up fast, so the fire climbs from the floor and fills the screen
-      const base = H * (1.02 - 0.75 * Math.min(1, k * 1.6));
+      const base = H + 30;
       const x = Math.random() * W;
       const size = (60 + Math.random() * 110) * (W / 1280 + 0.4);
-      flames.push({ x, y: base + Math.random() * 60, vx: (Math.random() - 0.5) * 40, vy: -(220 + Math.random() * 420) * (0.7 + k), life: 0, max: 0.55 + Math.random() * 0.7, size, seed: Math.random() * 100 });
+      flames.push({ x, y: base + Math.random() * 60, vx: (Math.random() - 0.5) * 40, vy: -(260 + Math.random() * 520) * (0.6 + k * 1.1), life: 0, max: 0.7 + Math.random() * 0.9, size, seed: Math.random() * 100 });
     };
 
     const loop = (t) => {
@@ -125,8 +125,8 @@ function FireCanvas() {
       ctx.fillRect(0, 0, W, H);
 
       const n = Math.round((W / 8) * (0.4 + k));
-      for (let i = 0; i < n * dt * 14; i++) spawn(k);
-      if (Math.random() < 0.9) embers.push({ x: Math.random() * W, y: H * (1 - k * 0.6), vx: (Math.random() - 0.5) * 120, vy: -(200 + Math.random() * 500), life: 0, max: 1 + Math.random() * 1.2 });
+      for (let i = 0; i < n * dt * 7; i++) spawn(k);
+      if (Math.random() < 0.9) embers.push({ x: Math.random() * W, y: H * (1 - Math.random() * 0.3), vx: (Math.random() - 0.5) * 120, vy: -(200 + Math.random() * 500), life: 0, max: 1 + Math.random() * 1.2 });
 
       // smoke (normal blend, behind flames)
       for (let i = smoke.length - 1; i >= 0; i--) {
@@ -164,7 +164,7 @@ function FireCanvas() {
         tctx.globalCompositeOperation = "source-in";
         tctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
         tctx.fillRect(0, 0, 128, 128);
-        ctx.globalAlpha = Math.min(1, (1 - p) * 0.9);
+        ctx.globalAlpha = (1 - p) * (1 - p) * 0.32;
         // stretched vertically → tongue shape
         ctx.drawImage(tint, f.x - sz / 2, f.y - sz * 0.9, sz, sz * 1.8);
       }
