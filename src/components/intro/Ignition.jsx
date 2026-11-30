@@ -122,7 +122,7 @@ export default function Ignition({ short, onDone }) {
 
   useEffect(() => {
     if (phase !== "exit") return undefined;
-    const t = setTimeout(onDone, 1050);
+    const t = setTimeout(onDone, 2000);
     return () => clearTimeout(t);
   }, [phase, onDone]);
 
@@ -175,7 +175,7 @@ export default function Ignition({ short, onDone }) {
       className="ignition fixed inset-0 z-[100] select-none overflow-hidden bg-asphalt text-white"
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === "exit" ? 0 : 1 }}
-      transition={{ duration: 0.45, delay: phase === "exit" ? 0.6 : 0 }}
+      transition={{ duration: 0.55, delay: phase === "exit" ? 1.4 : 0 }}
     >
       <div className="asphalt-tex absolute inset-0" aria-hidden="true" />
       <div className="ign-glow absolute inset-0" aria-hidden="true" />
