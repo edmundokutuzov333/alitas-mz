@@ -133,3 +133,7 @@ html { scroll-padding-top:88px; scroll-padding-bottom:24px; }
 .App[data-overlay-active] main :is(.float-y,.spin-slow,.marquee,.shine-sweep,.logo-shine,.map-ping,.map-road,.chrome-shine,.animate-bounce,.alitas-heat-horizon i),
 .App[data-document-hidden] :is(.float-y,.spin-slow,.marquee,.shine-sweep,.logo-shine,.map-ping,.map-road,.chrome-shine,.animate-bounce,.grain,.alitas-heat-horizon i) { animation-play-state:paused!important; }
 .App[data-overlay-active] .grain { animation-play-state:paused; }
+
+/* The noise tile still moves, without rasterising a layer three times the viewport dimensions. */
+.App .grain { animation-name:alitas-grain; }
+@keyframes alitas-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,9px)}40%{transform:translate(9px,-15px)}60%{transform:translate(-16px,6px)}80%{transform:translate(12px,15px)}}

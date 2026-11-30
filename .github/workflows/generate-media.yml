@@ -1,9 +1,5 @@
 name: Generate responsive media
 on:
-  push:
-    branches: [main]
-    paths:
-      - scripts/generate-media.py
   workflow_dispatch:
 permissions:
   contents: write

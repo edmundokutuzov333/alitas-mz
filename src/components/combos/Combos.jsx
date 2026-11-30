@@ -4,7 +4,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, us
 import { useState } from "react";
 import { ArrowDown, Plus } from "lucide-react";
 import { COMBOS } from "@/data/brand";
-import { useCart } from "@/context/CartContext";
+import { useCartActions } from "@/context/CartContext";
 import { StarIcon } from "@/components/icons";
 import { formatMT } from "@/lib/format";
 
@@ -49,7 +49,7 @@ function Layers({ combo, progress }) {
 
 function ComboPanel({ combo, index, globalProgress }) {
   const progress = useTransform(globalProgress, [index / COMBOS.length, (index + 1) / COMBOS.length], [0, 1]);
-  const { fly, canAdd } = useCart();
+  const { fly, canAdd } = useCartActions();
   const red = combo.theme === "red";
   const item = { id: combo.id, name: combo.title.join(" "), price: combo.price, img: combo.poster };
   return (

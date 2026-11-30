@@ -216,3 +216,39 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]) {
     } finally {await context.close();}
   });
 }
+
+// Validate the actual browser-selected files, not merely the generated manifest.
+test("mobile selects lighter images and pauses offscreen motion without removing it", async () => {
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:"no-preference"});
+  try {
+    const page=await context.newPage();
+    await enter(page);
+    const logo=page.getByTestId("nav-logo").locator("img");
+    const hero=page.getByTestId("hero-chef-card").locator("img");
+    await logo.evaluate(el=>el.decode()); await hero.evaluate(el=>el.decode());
+    const selections=await page.evaluate(()=>{
+      const img=selector=>{const el=document.querySelector(selector);return {src:new URL(el.currentSrc).pathname,bytes:performance.getEntriesByName(el.currentSrc).at(-1)?.encodedBodySize??null};};
+      return {logo:img('[data-testid="nav-logo"] img'),hero:img('[data-testid="hero-chef-card"] img')};
+    });
+    console.log("Mobile selected media",JSON.stringify(selections));
+    assert.match(selections.logo.src,/^\/media\/logo-/);
+    assert.match(selections.hero.src,/^\/media\/chef-bags-/);
+    assert.equal(await page.getByTestId("combo-add-mexican-combo").count(),1);
+    assert.equal(await page.getByTestId("combos-desktop-track").count(),0);
+    await page.waitForFunction(()=>document.querySelector("#social")?.hasAttribute("data-motion-offscreen"));
+    assert.equal(await page.locator("#social .marquee").first().evaluate(el=>getComputedStyle(el).animationPlayState),"paused");
+    await page.locator("#social").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await page.waitForFunction(()=>{const el=document.querySelector("#social .marquee");return el&&getComputedStyle(el).animationPlayState==="running";});
+    assert.equal(await page.locator("#social .marquee").count(),2);
+  }finally{await context.close();}
+});
+test("desktop keeps the pinned combo experience with no duplicate cards",async()=>{
+  const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+  try{
+    const page=await context.newPage();await enter(page);
+    await page.getByTestId("combos-desktop-track").waitFor();
+    assert.equal(await page.getByTestId("combos-stacked-track").count(),0);
+    assert.equal(await page.getByTestId("combo-add-mexican-combo").count(),1);
+    assert.equal(await page.getByTestId("combo-add-txonados-mini").count(),1);
+  }finally{await context.close();}
+});

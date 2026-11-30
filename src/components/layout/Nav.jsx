@@ -2,7 +2,7 @@ import { imageProps } from "@/lib/media";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Menu as MenuIcon, ShoppingBag } from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { useCart, useCartBump } from "@/context/CartContext";
 import { scrollToId } from "@/lib/scroll";
 import { SoundToggle } from "./SoundToggle";
 import { MobileMenu } from "./MobileMenu";
@@ -17,7 +17,8 @@ export const NAV_LINKS = [
 ];
 
 function CartButton() {
-  const { count, bump, setOpen } = useCart();
+  const { count, setOpen } = useCart();
+  const bump = useCartBump();
   return (
     <button
       type="button"

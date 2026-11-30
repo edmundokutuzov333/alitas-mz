@@ -1,10 +1,10 @@
 import { imageProps } from "@/lib/media";
 import { motion } from "framer-motion";
-import { useCart } from "@/context/CartContext";
+import { useCartFlights } from "@/context/CartContext";
 
 // Product thumbnails flying in an arc from the "Adicionar" button to the visible cart icon.
 export default function FlyLayer() {
-  const { flights, land } = useCart();
+  const { flights, land } = useCartFlights();
   return (
     <div data-testid="cart-flight-layer" className="alitas-cart-flight pointer-events-none fixed inset-0" aria-hidden="true">
       {flights.map((f) => {

@@ -1,8 +1,8 @@
 import { imageProps, MENU_SIZES } from "@/lib/media";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Plus } from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { useCartActions } from "@/context/CartContext";
 import { CAT_LABEL } from "@/data/brand";
 import { SpiceMeter } from "./SpiceMeter";
 
@@ -24,7 +24,7 @@ function Price({ price, id }) {
 }
 
 function AddButton({ item }) {
-  const { fly, canAdd } = useCart();
+  const { fly, canAdd } = useCartActions();
   const available = canAdd(item.id);
   const [added, setAdded] = useState(false);
   useEffect(() => {
@@ -57,7 +57,7 @@ function AddButton({ item }) {
   );
 }
 
-export function MenuCard({ item, index }) {
+export const MenuCard = memo(function MenuCard({ item, index }) {
   return (
     <motion.article
       layout="position"
@@ -91,4 +91,4 @@ export function MenuCard({ item, index }) {
       </div>
     </motion.article>
   );
-}
+});

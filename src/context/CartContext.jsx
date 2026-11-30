@@ -5,6 +5,9 @@ import { formatMT } from "@/lib/format";
 import { changeCart, normalizeCart, summarizeCart, MAX_QUANTITY, MAX_CART_ITEMS } from "@/lib/catalog";
 
 const CartContext = createContext(null);
+const CartFlightsContext = createContext(null);
+const CartBumpContext = createContext(0);
+const CartActionsContext = createContext(null);
 const KEY = "alitas_cart_v1";
 
 const load = () => {
@@ -122,10 +125,16 @@ export function CartProvider({ children }) {
   const canAdd = useCallback((id) => (items.find((row) => row.id === id)?.qty ?? 0) < MAX_QUANTITY && summarizeCart(items).count < MAX_CART_ITEMS, [items]);
 
   const value = useMemo(() => {
-    return { items, open, cartActive, setOpen, finishClose, bump, flights, fly, land, adjustQty, clear, canAdd, ...summarizeCart(items) };
-  }, [items, open, cartActive, setOpen, finishClose, bump, flights, fly, land, adjustQty, clear, canAdd]);
+    return { items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd, ...summarizeCart(items) };
+  }, [items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd]);
+  const flightValue = useMemo(() => ({ flights, land }), [flights, land]);
+  const actions = useMemo(() => ({ fly, canAdd }), [fly, canAdd]);
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return <CartContext.Provider value={value}><CartActionsContext.Provider value={actions}><CartBumpContext.Provider value={bump}><CartFlightsContext.Provider value={flightValue}>{children}</CartFlightsContext.Provider></CartBumpContext.Provider></CartActionsContext.Provider></CartContext.Provider>;
 }
 
 export const useCart = () => useContext(CartContext);
+
+export const useCartFlights = () => useContext(CartFlightsContext);
+export const useCartBump = () => useContext(CartBumpContext);
+export const useCartActions = () => useContext(CartActionsContext);
