@@ -15,3 +15,5 @@ Validar o fluxo real do checkout na aplicação publicada antes de anunciar pedi
 
 ## Release quality and provenance
 The route styles are emitted as cacheable CSS rather than serialized into the route JS and SSR body. The production build emits a public release.json with a Git commit SHA (only when supplied by Vercel or CI) and no secrets. The quality gates validate the public assets and compressed bundle budget. Menu price/spice filtering never invents prices; pending products remain pending. The stateless checkout still does not store orders or execute payments. Security headers apply to the application server and checkout, not a claim of full CSP or a penetration test.
+
+The production audit is separate from local CI. It requires an exact deployed SHA, checks every tracked public asset byte-for-byte against Git, runs the same real-browser flow against the public domain, and captures mobile/desktop Lighthouse reports. The explicit Lighthouse target is strictly above 90 in all four measured categories. It does not rate creative quality or replace manual device tests. Lovable preview domains retain their existing ability to embed the site.

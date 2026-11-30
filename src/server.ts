@@ -51,17 +51,20 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const url = new URL(request.url);
+    // Allow the existing Lovable editor to embed its own preview; production remains non-embeddable.
+    const policy = { denyFraming: !/(^|\.)(lovable\.app|lovable\.dev|lovableproject\.com)$/.test(url.hostname) };
     try {
-      if (new URL(request.url).pathname === "/api/order/prepare") return secureResponse(await handleOrderRequest(request));
+      if (url.pathname === "/api/order/prepare") return secureResponse(await handleOrderRequest(request), policy);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return secureResponse(await normalizeCatastrophicSsrResponse(response));
+      return secureResponse(await normalizeCatastrophicSsrResponse(response), policy);
     } catch (error) {
       console.error(error);
       return secureResponse(new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
-      }));
+      }), policy);
     }
   },
 };

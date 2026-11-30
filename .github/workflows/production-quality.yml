@@ -1,0 +1,49 @@
+name: Alitas production quality
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alitas-production-audit
+  cancel-in-progress: true
+jobs:
+  production:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Verify exact live revision, assets and checkout
+        id: preflight
+        run: node scripts/verify-production.mjs
+      - name: Install browser and Lighthouse audit tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/alitas-browser" --no-save --package-lock=false playwright@1.56.1 lighthouse@13.6.0
+          node "$RUNNER_TEMP/alitas-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Production browser integration tests
+        env:
+          ALITAS_PLAYWRIGHT_DIR: ${{ runner.temp }}/alitas-browser
+          ALITAS_TEST_URL: https://alitas-mz.vercel.app
+        run: node --test tests/browser.test.mjs
+      - name: Lighthouse mobile and desktop
+        if: ${{ success() }}
+        run: |
+          mkdir -p reports
+          export CHROME_PATH="$(node -e 'console.log(require(process.env.RUNNER_TEMP+"/alitas-browser/node_modules/playwright").chromium.executablePath())')"
+          LH="$RUNNER_TEMP/alitas-browser/node_modules/.bin/lighthouse"
+          "$LH" https://alitas-mz.vercel.app/ --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=reports/mobile.json --only-categories=performance,accessibility,best-practices,seo
+          "$LH" https://alitas-mz.vercel.app/ --quiet --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=reports/desktop.json --only-categories=performance,accessibility,best-practices,seo
+          node scripts/report-lighthouse.mjs
+      - name: Save audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ github.sha }}
+          path: reports/
+          if-no-files-found: ignore

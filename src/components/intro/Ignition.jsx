@@ -40,10 +40,12 @@ function TopBar({ onSkip }) {
 }
 
 function CalmIntro({ onSkip }) {
+  const ref = useRef(null);
+  useDialogFocus(true, ref, onSkip);
   return (
-    <motion.div data-testid="ignition-overlay" className="fixed inset-0 z-[100] grid place-items-center bg-asphalt" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Abertura do site Alitas" data-testid="ignition-overlay" className="fixed inset-0 z-[100] grid place-items-center bg-asphalt" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <img src="/assets/logo.png" alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(80vw,640px)]" />
-      <button type="button" data-testid="ignition-skip-button" onClick={onSkip} className="absolute right-5 top-5 h-11 rounded-full border border-white/25 px-5 font-display text-lg font-bold text-white">
+      <button data-dialog-initial type="button" data-testid="ignition-skip-button" onClick={onSkip} className="absolute right-5 top-5 h-11 rounded-full border border-white/25 px-5 font-display text-lg font-bold text-white">
         SALTAR ›
       </button>
     </motion.div>
