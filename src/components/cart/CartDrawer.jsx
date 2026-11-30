@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { MAX_QUANTITY, MAX_CART_ITEMS } from "@/lib/catalog";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Bike, Minus, Plus, Store, Trash2, X } from "lucide-react";
 import { STORES } from "@/data/brand";
 import { useCart } from "@/context/CartContext";
@@ -28,6 +28,7 @@ function Step({ n, title, children }) {
 export default function CartDrawer() {
   const { items, open, cartActive, setOpen, finishClose, adjustQty, clear, count, subtotal, pending } = useCart();
   const now = useMaputoNow();
+  const reduce = useReducedMotion();
   const [storeId, setStoreId] = useState(STORES[0].id);
   const [mode, setMode] = useState("delivery");
   const [form, setForm] = useState({ name: "", bairro: "", address: "", notes: "" });
@@ -103,10 +104,10 @@ export default function CartDrawer() {
             data-testid="cart-drawer"
             data-lenis-prevent
             className="alitas-order-drawer fixed inset-y-0 right-0 z-[80] flex w-full max-w-[480px] flex-col border-l border-white/10 bg-asphalt text-white"
-            initial={{ x: "100%" }}
+            initial={reduce ? false : { x: "100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 260, damping: 32 }}
+            exit={reduce ? { opacity: 0 } : { x: "100%" }}
+            transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 32 }}
           >
             <header className="alitas-order-header flex items-center justify-between border-b border-white/10 px-6 py-5">
               <h2 className="alitas-order-title font-display text-4xl font-black uppercase italic leading-none">

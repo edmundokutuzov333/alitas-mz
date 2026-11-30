@@ -157,7 +157,7 @@ test("real-motion mobile product selection never overlays the open checkout", as
     await page.getByTestId("cart-close").click();
     await drawer.waitFor({state:"detached"});
     await page.locator(".App[data-overlay-active]").waitFor({state:"detached"});
-    assert.equal(await page.getByTestId("cart-drawer-trigger").evaluate(el => el===document.activeElement),true);
+    await page.waitForFunction(() => ["cart-drawer-trigger","mobile-dock-cart"].includes(document.activeElement?.getAttribute("data-testid")), {timeout:5000});
     assert.equal(await page.getByTestId("cart-count-badge").textContent(),"1");
   } finally { await context.close(); }
 });
@@ -185,6 +185,7 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]) {
       await page.getByTestId("menu-item-add-picanha-burger").click();
       await page.getByTestId("cart-drawer-trigger").click();
       const drawer=page.getByTestId("cart-drawer");await drawer.waitFor();
+      await page.waitForFunction(() => {const r=document.querySelector("[data-testid=cart-drawer]")?.getBoundingClientRect();return r && r.left>=-1 && r.right<=innerWidth+1;});
       const geometry=await drawer.evaluate(el=>{
         const r=el.getBoundingClientRect(),header=el.querySelector("header").getBoundingClientRect(),body=el.querySelector("[data-testid=cart-scroll-region]").getBoundingClientRect(),footer=el.querySelector("footer").getBoundingClientRect();
         return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,w:innerWidth,h:innerHeight,headerBottom:header.bottom,bodyTop:body.top,bodyBottom:body.bottom,footerTop:footer.top,bodyHeight:body.height,overflow:el.scrollWidth-el.clientWidth};
@@ -199,7 +200,7 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]) {
       const store=page.getByTestId("cart-store-alitas-jardim");await assertClickable(store);await store.click();
       await page.getByRole("button",{name:"Levantamento",exact:true}).click();
       await page.getByLabel("Nome",{exact:true}).fill("Teste de layout");
-      if(width===320){await page.setViewportSize({width,height:340});}
+      if(width===320){await page.setViewportSize({width,height:340});await page.waitForFunction(()=>document.querySelector("[data-testid=cart-drawer]").getBoundingClientRect().bottom<=innerHeight+1);}
       const validate=page.getByTestId("cart-validate");await assertClickable(validate);await validate.click();
       const send=page.getByTestId("cart-send");await send.waitFor();await assertClickable(send);
       assert.match(decodeURIComponent(await send.getAttribute("href")),/900 MT/);

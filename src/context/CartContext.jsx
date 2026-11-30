@@ -29,13 +29,15 @@ export function CartProvider({ children }) {
   const [cartActive, setCartActive] = useState(false);
   const openRef = useRef(false);
   const triggerRef = useRef(null);
+  const restorePending = useRef(false);
   const [bump, setBump] = useState(0);
   const [flights, setFlights] = useState([]);
-  const setOpen = useCallback((next) => {
+  const setOpen = useCallback((next, trigger) => {
     if (next === openRef.current) return;
     openRef.current = next;
     if (next) {
-      triggerRef.current = document.activeElement;
+      triggerRef.current = trigger instanceof HTMLElement ? trigger : document.activeElement;
+      restorePending.current = true;
       toast.dismiss();
       setFlights([]);
       setCartActive(true);
@@ -45,14 +47,19 @@ export function CartProvider({ children }) {
   const finishClose = useCallback(() => {
     if (openRef.current) return;
     setCartActive(false);
-    requestAnimationFrame(() => {
+  }, []);
+  useEffect(() => {
+    if (cartActive || !restorePending.current) return;
+    restorePending.current = false;
+    const raf = requestAnimationFrame(() => {
       if (openRef.current || document.querySelector("[data-overlay-active]")) return;
       const previous = triggerRef.current;
       const fallback = document.querySelector("[data-testid=cart-drawer-trigger]");
       const target = previous?.isConnected && previous.getClientRects().length && !previous.closest("[inert]") && previous !== document.body ? previous : fallback;
       target?.focus({preventScroll:true});
     });
-  }, []);
+    return () => cancelAnimationFrame(raf);
+  }, [cartActive]);
 
   useEffect(() => {
     try {

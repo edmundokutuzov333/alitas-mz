@@ -28,7 +28,7 @@ export default function MobileDock() {
           <button type="button" data-testid="mobile-dock-menu" onClick={() => scrollToId("menu")} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-white/15 font-display text-lg font-extrabold uppercase italic text-white">
             <UtensilsCrossed className="h-5 w-5" /> Menu
           </button>
-          <button type="button" data-cart-target data-testid="mobile-dock-cart" onClick={() => setOpen(true)} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-full bg-alitas-red font-display text-lg font-extrabold uppercase italic text-white">
+          <button type="button" data-cart-target data-testid="mobile-dock-cart" onClick={(event) => setOpen(true, event.currentTarget)} className="flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-full bg-alitas-red font-display text-lg font-extrabold uppercase italic text-white">
             <ShoppingBag className="h-5 w-5" /> Pedido {count > 0 && <span className="rounded-full bg-alitas-yellow px-2 font-mono text-xs text-asphalt">{count}</span>}
           </button>
         </motion.div>

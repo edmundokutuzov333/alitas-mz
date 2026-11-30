@@ -22,7 +22,7 @@ function CartButton() {
       type="button"
       data-cart-target
       data-testid="cart-drawer-trigger"
-      onClick={() => setOpen(true)}
+      onClick={(event) => setOpen(true, event.currentTarget)}
       aria-label={`Abrir pedido (${count} itens)`}
       className="relative grid h-11 w-11 place-items-center rounded-full bg-alitas-yellow text-asphalt transition-transform hover:scale-105"
     >
