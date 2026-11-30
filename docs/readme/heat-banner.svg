@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">Alitas MZ — Digital Experience</title><desc id="desc">Faixa editorial preta, vermelha e amarela inspirada na identidade visual do Alitas.</desc>
+<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#ffd400" opacity=".15"/></pattern><linearGradient id="heat"><stop stop-color="#0d0c0c"/><stop offset="1" stop-color="#411411"/></linearGradient><clipPath id="clip"><rect width="1200" height="330" rx="18"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="1200" height="330" fill="url(#heat)"/><rect x="780" width="420" height="330" fill="url(#dots)"/><path d="M935 -20H1230V350H725Z" fill="#e6261f"/><path d="M1030 -20H1090L880 350H820Z" fill="#ffd400"/><path d="M1174 58l-108 125h54l-68 109 146-154h-62z" fill="#0d0c0c" opacity=".85"/><path d="M0 0H1200V10H0Z" fill="#ffd400"/><path d="M0 320H1200V330H0Z" fill="#e6261f"/>
+<text x="55" y="61" font-family="monospace" font-size="17" letter-spacing="5" fill="#ffd400">MAPUTO / MATOLA  ·  TECHNICAL DOCUMENTATION</text>
+<text x="49" y="177" font-family="Impact,Arial Black,Arial,sans-serif" font-size="105" font-weight="900" font-style="italic" letter-spacing="-4" fill="#fff4dc">ALITAS MZ</text>
+<text x="56" y="235" font-family="Arial,sans-serif" font-size="39" font-weight="900" font-style="italic" letter-spacing="1" fill="#ffd400">DIGITAL EXPERIENCE.</text>
+<text x="58" y="288" font-family="monospace" font-size="16" letter-spacing="3" fill="#fff4dc">ARCHITECTURE  /  EXPERIENCE  /  DELIVERY ON</text></g></svg>
