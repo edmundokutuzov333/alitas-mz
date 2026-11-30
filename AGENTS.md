@@ -32,3 +32,10 @@ use the editor.
 ## Imported website
 - Keep imported page markup and interaction state in the content route; preserve captured CSS and media separately to retain source fidelity.
 - Keep the WhatsApp order draft in React state; no server or persistent customer data is needed for this external handoff.
+
+## Alitas site architecture
+- The page is the original Alitas React source ported as `.jsx` modules under `src/components`, `src/context`, `src/data`, `src/lib`, `src/hooks` (allowJs, checkJs off) — why: keeps the user's original code verbatim and easy to diff.
+- `src/routes/index.tsx` renders `AlitasApp` client-only (ClientOnly + lazy) — why: canvas, Web Audio, Lenis and localStorage are browser-only.
+- The captured `src/styles/site.css` stays injected as unlayered CSS and provides the original Tailwind v3 classes; prefer class names already used by the original code, since new v4 utilities lose to it on conflicts.
+- Sounds are synthesized in `src/lib/sfx.js` (no audio files) and stay silent until the visitor turns sound on.
+- Store hours and the WhatsApp order message are rules covered by `src/test/alitas-rules.test.ts`.
