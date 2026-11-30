@@ -267,3 +267,10 @@
  .alitas-mobile-dock button:last-child { background:var(--site-import-primary); }
 }
 @media(prefers-reduced-motion:reduce) { .alitas-app *, .alitas-app.ignited #top { animation:none;transition:none; } }
+
+/* Captured site CSS is unlayered, so phone-only bars need an unlayered rule to hide on wider screens. */
+@media (min-width: 768px) {
+  [data-testid="mobile-dock"] {
+    display: none !important;
+  }
+}
