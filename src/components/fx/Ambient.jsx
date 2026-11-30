@@ -8,7 +8,7 @@ export function ScrollProgress() {
   const left = useTransform(x, (v) => `${v * 100}%`);
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]">
-      <motion.div className="h-full origin-left bg-gradient-to-r from-alitas-red via-[#FF5722] to-alitas-yellow" style={{ scaleX: x }} />
+      <motion.div className="h-full origin-left" style={{ scaleX: x, background: "linear-gradient(90deg,#E6261F,#FF5722,#FFD400)", boxShadow: "0 0 12px #FF5722" }} />
       <motion.div className="absolute -top-[7px] h-4 w-4 -translate-x-1/2 rounded-full bg-alitas-yellow blur-[5px]" style={{ left }} />
     </div>
   );
