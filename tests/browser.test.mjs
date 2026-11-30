@@ -12,8 +12,13 @@ after(async () => { await browser?.close(); });
 
 async function enter(page) {
   await page.goto(base, { waitUntil: "domcontentloaded" });
-  await page.getByTestId("ignition-skip-button").click({ timeout: 20000 });
-  await page.getByTestId("hero-section").waitFor();
+  await page.getByTestId("hero-section").waitFor({ timeout: 20000 });
+  const skip = page.getByTestId("ignition-skip-button");
+  if (await skip.isVisible()) {
+    try { await skip.click({ timeout: 3000 }); } catch (error) {
+      if (await page.getByTestId("ignition-overlay").isVisible()) throw error;
+    }
+  }
   await page.getByTestId("ignition-overlay").waitFor({ state: "detached" });
 }
 
@@ -77,5 +82,26 @@ test("mobile navigation and cart survive narrow viewport and reload", async () =
     assert.equal(await page.getByTestId("cart-qty-mexican-combo").textContent(), "1");
     const widths = await page.getByTestId("cart-drawer").evaluate(el => ({ width: el.getBoundingClientRect().width, viewport: innerWidth }));
     assert.ok(widths.width <= widths.viewport + 1);
+  } finally { await context.close(); }
+});
+
+test("full motion ignition responds to holding and releases into the site", async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.goto(base, { waitUntil: "domcontentloaded" });
+    const hold = page.getByTestId("ignition-button-hold");
+    await hold.waitFor({ timeout: 20000 });
+    const rect = await hold.boundingBox();
+    assert.ok(rect);
+    await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await page.mouse.down();
+    await page.getByTestId("ignition-overlay").waitFor({ state: "detached", timeout: 15000 });
+    await page.mouse.up();
+    await page.getByTestId("hero-section").waitFor();
+    assert.equal(await page.locator(".alitas-heat-horizon i").count(), 3);
+    assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
