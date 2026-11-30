@@ -1,0 +1,509 @@
+[
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "combos",
+    "scroll": 1749,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Cartaz oficial Mexican Combo",
+        "loaded": true
+      },
+      {
+        "alt": "Burger (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Burrito (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Coca-Cola (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Cartaz oficial Txonado$ mini",
+        "loaded": true
+      },
+      {
+        "alt": "Cheeseburger (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Batata frita (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Coca-Cola (foto ilustrativa)",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-combos.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "menu",
+    "scroll": 4392,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Burger duplo com queijo derretido",
+        "loaded": true
+      },
+      {
+        "alt": "Cheeseburger duplo com pickles",
+        "loaded": true
+      },
+      {
+        "alt": "Asinhas de frango picantes",
+        "loaded": true
+      },
+      {
+        "alt": "Burrito cortado ao meio",
+        "loaded": true
+      },
+      {
+        "alt": "Tacos com cebola e coentros",
+        "loaded": true
+      },
+      {
+        "alt": "Wrap enrolado cortado ao meio",
+        "loaded": true
+      },
+      {
+        "alt": "Brownies de chocolate",
+        "loaded": true
+      },
+      {
+        "alt": "Garrafa de Coca-Cola",
+        "loaded": true
+      },
+      {
+        "alt": "Garrafa de Coca-Cola",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-menu.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "lojas",
+    "scroll": 7220,
+    "status": "visible",
+    "media": [],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-lojas.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "delivery",
+    "scroll": 9722,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-delivery.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "halal",
+    "scroll": 11560,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Selo Certificado Halal presente nos cartazes do Alitas",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-halal.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "social",
+    "scroll": 12352,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Cartaz Mexican Combo 990 MT",
+        "loaded": true
+      },
+      {
+        "alt": "Chef do Alitas com dois sacos de delivery",
+        "loaded": true
+      },
+      {
+        "alt": "Asinhas picantes (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Cartaz Txonado$ mini 700 MT",
+        "loaded": true
+      },
+      {
+        "alt": "Burger (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Chef do Alitas a apontar para o saco Delivery ON",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "Chef do Alitas com o saco amarelo",
+        "loaded": false
+      },
+      {
+        "alt": "Burrito (foto ilustrativa)",
+        "loaded": false
+      },
+      {
+        "alt": "Cartaz Txonado$ mini",
+        "loaded": false
+      },
+      {
+        "alt": "Tacos (foto ilustrativa)",
+        "loaded": false
+      },
+      {
+        "alt": "Chef do Alitas \u2014 Delivery ON",
+        "loaded": true
+      },
+      {
+        "alt": "Cartaz Mexican Combo",
+        "loaded": true
+      },
+      {
+        "alt": "Batata frita (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-social.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "section": "contactos",
+    "scroll": 13906,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Alitas \u2014 Las Mejores Alitas Picantes",
+        "loaded": true
+      },
+      {
+        "alt": "Selo Certificado Halal",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-desktop-section-contactos.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "combos",
+    "scroll": 2237,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Cartaz oficial Mexican Combo",
+        "loaded": true
+      },
+      {
+        "alt": "Burger (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Burrito (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Coca-Cola (foto ilustrativa)",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-combos.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "menu",
+    "scroll": 7144,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Burrito cortado ao meio",
+        "loaded": true
+      },
+      {
+        "alt": "Tacos com cebola e coentros",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-menu.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "lojas",
+    "scroll": 12463,
+    "status": "visible",
+    "media": [],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-lojas.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "delivery",
+    "scroll": 14582,
+    "status": "visible",
+    "media": [],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-delivery.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "halal",
+    "scroll": 15769,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Selo Certificado Halal presente nos cartazes do Alitas",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-halal.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "social",
+    "scroll": 16620,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Cartaz Mexican Combo 990 MT",
+        "loaded": true
+      },
+      {
+        "alt": "Chef do Alitas com dois sacos de delivery",
+        "loaded": true
+      },
+      {
+        "alt": "Asinhas picantes (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Cartaz Txonado$ mini 700 MT",
+        "loaded": true
+      },
+      {
+        "alt": "Burger (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Chef do Alitas a apontar para o saco Delivery ON",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "",
+        "loaded": false
+      },
+      {
+        "alt": "Chef do Alitas com o saco amarelo",
+        "loaded": false
+      },
+      {
+        "alt": "Burrito (foto ilustrativa)",
+        "loaded": false
+      },
+      {
+        "alt": "Cartaz Txonado$ mini",
+        "loaded": false
+      },
+      {
+        "alt": "Tacos (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "Chef do Alitas \u2014 Delivery ON",
+        "loaded": true
+      },
+      {
+        "alt": "Cartaz Mexican Combo",
+        "loaded": true
+      },
+      {
+        "alt": "Batata frita (foto ilustrativa)",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": true
+      },
+      {
+        "alt": "",
+        "loaded": false
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-social.png"
+  },
+  {
+    "route": "/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "section": "contactos",
+    "scroll": 19061,
+    "status": "visible",
+    "media": [
+      {
+        "alt": "Selo Certificado Halal",
+        "loaded": true
+      }
+    ],
+    "screenshot": "/tmp/browser/alitas/preview-phone-section-contactos.png"
+  }
+]
