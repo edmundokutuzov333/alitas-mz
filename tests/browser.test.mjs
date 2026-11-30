@@ -131,3 +131,30 @@ test("cart limit prevents false success, and combined menu filters work", async 
     assert.equal(await page.locator("[data-testid=menu-grid] article").count(),1);
   } finally { await context.close(); }
 });
+
+test("real-motion mobile product selection never overlays the open checkout", async () => {
+  const context = await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:"no-preference"});
+  try {
+    const page = await context.newPage();
+    await enter(page);
+    await page.getByTestId("menu-category-tab-burgers").click();
+    const add = page.getByTestId("menu-item-add-mexican-burger");
+    await add.click();
+    const dock = page.getByTestId("mobile-dock-cart");
+    await dock.click();
+    const drawer = page.getByTestId("cart-drawer");
+    await drawer.waitFor();
+    const visual = await page.evaluate(() => {
+      const drawer = document.querySelector('[data-testid="cart-drawer"]');
+      const toast = [...document.querySelectorAll("[data-sonner-toast]")].find(el=>{const r=el.getBoundingClientRect();return r.width>0 && r.height>0 && getComputedStyle(el).visibility!=="hidden" && getComputedStyle(el).opacity!=="0";});
+      const toaster = document.querySelector("[data-sonner-toaster]");
+      const flight = [...document.querySelectorAll(".pointer-events-none.fixed")].find(el=>el.className.includes("z-[90]") && el.querySelector("img"));
+      return {drawerZ:getComputedStyle(drawer).zIndex,toastZ:toaster?getComputedStyle(toaster).zIndex:null,toastVisible:!!toast,flightVisible:!!flight,toastOverDrawer:!!toast && !!toaster && Number(getComputedStyle(toaster).zIndex)>Number(getComputedStyle(drawer).zIndex)};
+    });
+    console.log("Checkout layering:", JSON.stringify(visual));
+    assert.equal(visual.toastOverDrawer,false,"Notification above active checkout");
+    assert.equal(visual.flightVisible,false,"Product animation remains above checkout");
+    await page.getByTestId("cart-close").click();
+    await drawer.waitFor({state:"detached"});
+  } finally { await context.close(); }
+});
