@@ -1,0 +1,23 @@
+{
+  "/favicon.png": {
+    "src": "/vectors/favicon.svg",
+    "width": 192,
+    "height": 192,
+    "source_sha256": "8671b70101bcf7bf6fd3699834833dfcf3c0f2023a1d7dd4cd904e25f8545ef1",
+    "source_bytes": 19655,
+    "trace_width": 192,
+    "palette": 0,
+    "precision": 5,
+    "difference": 12,
+    "speckle": 3,
+    "length": 4,
+    "bytes": 48581,
+    "gzip": 15596,
+    "psnr": [
+      26.3,
+      25.7
+    ],
+    "min": 25.7,
+    "paths": 113
+  }
+}
