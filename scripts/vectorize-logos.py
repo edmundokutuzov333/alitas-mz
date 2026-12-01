@@ -40,8 +40,10 @@ for name,relative in SOURCES.items():
     # vtracer consumes the original pixels; no generative model involved.
     for precision,difference,speckle,length in OPTIONS:
         try:
-            svg=vtracer.convert_image_to_svg_py(str(source),colormode="color",hierarchical="stacked",mode="spline",filter_speckle=speckle,color_precision=precision,layer_difference=difference,corner_threshold=60,length_threshold=length,max_iterations=10,splice_threshold=45,path_precision=3)
-            data=svg.encode()
+            temp=REPORT/"candidate.svg"
+            vtracer.convert_image_to_svg_py(str(source),str(temp),colormode="color",hierarchical="stacked",mode="spline",filter_speckle=speckle,color_precision=precision,layer_difference=difference,corner_threshold=60,length_threshold=length,max_iterations=10,splice_threshold=45,path_precision=3)
+            data=temp.read_bytes()
+            temp.unlink()
             root=ET.fromstring(data)
             assert root.tag.endswith("svg")
             assert not any(x.tag.split("}")[-1] in {"image","text","foreignObject","script"} for x in root.iter())
