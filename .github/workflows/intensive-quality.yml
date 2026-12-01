@@ -1,0 +1,125 @@
+name: Alitas intensive quality · 50 repetitions
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/intensive-quality.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alitas-intensive-quality
+  cancel-in-progress: true
+env:
+  ALITAS_TEST_URL: https://alitas-mz.vercel.app
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/alitas-browser" --no-save --package-lock=false playwright@1.56.1
+          node "$RUNNER_TEMP/alitas-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Verify revision before testing
+        run: node scripts/stress-preflight.mjs
+      - name: Repeat all 12 functional scenarios five times per shard
+        env:
+          ALITAS_PLAYWRIGHT_DIR: ${{ runner.temp }}/alitas-browser
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p stress-reports
+          status=0
+          for i in 1 2 3 4 5; do
+            n=$((SHARD * 5 + i))
+            node --test tests/browser.test.mjs > "stress-reports/regression-${n}.log" 2>&1 || status=1
+            cat "stress-reports/regression-${n}.log"
+          done
+          exit "$status"
+      - name: Five prolonged sessions on each device per shard
+        if: always() && !cancelled()
+        env:
+          ALITAS_PLAYWRIGHT_DIR: ${{ runner.temp }}/alitas-browser
+          STRESS_REPEATS: "5"
+          SHARD: ${{ matrix.shard }}
+        run: STRESS_OFFSET=$((SHARD * 5)) node tests/stress-session.mjs
+      - name: Verify revision after testing
+        if: always() && !cancelled()
+        run: node scripts/stress-preflight.mjs --end
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-${{ matrix.shard }}
+          path: stress-reports/
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/alitas-browser" --no-save --package-lock=false playwright@1.56.1 lighthouse@13.6.0
+          node "$RUNNER_TEMP/alitas-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - run: node scripts/stress-preflight.mjs
+      - name: Five cold Lighthouse audits for each profile per shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p stress-reports
+          export CHROME_PATH="$(node -e 'console.log(require(process.env.RUNNER_TEMP+"/alitas-browser/node_modules/playwright").chromium.executablePath())')"
+          LH="$RUNNER_TEMP/alitas-browser/node_modules/.bin/lighthouse"
+          status=0
+          for i in 1 2 3 4 5; do
+            n=$((SHARD * 5 + i))
+            for profile in mobile desktop; do
+              flags=()
+              if [[ "$profile" == desktop ]]; then flags+=(--preset=desktop); fi
+              "$LH" "$ALITAS_TEST_URL/" "${flags[@]}" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="stress-reports/lh-${profile}-${n}.json" --only-categories=performance,accessibility,best-practices,seo || status=1
+            done
+          done
+          exit "$status"
+      - if: always() && !cancelled()
+        run: node scripts/stress-preflight.mjs --end
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.shard }}
+          path: stress-reports/
+  aggregate:
+    needs: [functional, lighthouse]
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          path: stress-artifacts
+      - run: node scripts/stress-aggregate.mjs stress-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intensive-summary
+          path: stress-summary.json
+      - name: Enforce all shard results
+        if: always()
+        run: |
+          test "${{ needs.functional.result }}" = success
+          test "${{ needs.lighthouse.result }}" = success
