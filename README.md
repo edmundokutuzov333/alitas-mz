@@ -828,3 +828,9 @@ Não existe ficheiro LICENSE no repositório na revisão documentada. Não se pr
 
 ### Brand asset provenance
 `public/newlogos/` contains the supplied original PNGs, unmodified. `public/brand/` provides byte-identical master aliases and verified lossless responsive derivatives. `src/data/brand-media.json` records dimensions, source hashes and derivatives. `scripts/prepare-brand-media.py` regenerates them; the original artwork is retained in the backup branch `backup/original-logos-2026-12-01`. The browser uses the new assets without replacing the animation engine.
+
+## Device Experience Lab · Google Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/edmundokutuzov333/alitas-mz/blob/main/notebooks/Alitas_Device_Experience_Lab.ipynb)
+
+Executar todas as células para instalar os browsers, confirmar a revisão pública, testar oito perfis e exportar os relatórios. Sem pedidos reais. Resultados de laboratório em dispositivos emulados.

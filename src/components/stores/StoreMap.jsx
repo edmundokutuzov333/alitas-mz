@@ -8,32 +8,24 @@ function Pin({ store, active, label, onSelect }) {
   const color = active ? "#FFD400" : "#E6261F";
   const w = store.name.length * 8.4 + 24;
   return (
-    <g
-      transform={`translate(${x} ${y})`}
-      role="button"
-      tabIndex={0}
-      aria-label={`${store.name} — ${label}`}
-      data-testid={`map-pin-${store.id}`}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(); }
-      }}
-      aria-pressed={active}
-      className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400"
-    >
-      <circle r="12" cy="-2" fill={color} className="map-ping" />
-      <g transform={active ? "scale(1.25)" : undefined}>
-        <path d="M0 0 C-11 -13 -14 -21 -14 -28 A14 14 0 1 1 14 -28 C14 -21 11 -13 0 0 Z" fill={color} stroke="#0D0C0C" strokeWidth="2.5" />
-        <circle cy="-28" r="5" fill="#0D0C0C" />
-      </g>
-      {active && (
-        <g transform="translate(0 -66)">
-          <rect x={-w / 2} y="-15" width={w} height="26" rx="6" fill="#0D0C0C" stroke="#FFD400" strokeWidth="1.5" />
-          <text textAnchor="middle" y="4" fill="#FFD400" fontSize="14" fontWeight="800" fontFamily="Barlow Condensed, sans-serif" letterSpacing="1">
-            {store.name.toUpperCase()}
-          </text>
+    <g transform={`translate(${x} ${y})`}>
+      <g pointerEvents="none" aria-hidden="true">
+        <circle r="12" cy="-2" fill={color} className="map-ping" />
+        <g transform={active ? "scale(1.25)" : undefined}>
+          <path d="M0 0 C-11 -13 -14 -21 -14 -28 A14 14 0 1 1 14 -28 C14 -21 11 -13 0 0 Z" fill={color} stroke="#0D0C0C" strokeWidth="2.5" />
+          <circle cy="-28" r="5" fill="#0D0C0C" />
         </g>
-      )}
+        {active && <g transform="translate(0 -66)">
+          <rect x={-w / 2} y="-15" width={w} height="26" rx="6" fill="#0D0C0C" stroke="#FFD400" strokeWidth="1.5" />
+          <text textAnchor="middle" y="4" fill="#FFD400" fontSize="14" fontWeight="800" fontFamily="Barlow Condensed, sans-serif" letterSpacing="1">{store.name.toUpperCase()}</text>
+        </g>}
+      </g>
+      {/* A stationary hit target independent of the animated pulse and label. */}
+      <rect x="-21" y="-49" width="42" height="54" rx="12" fill="transparent"
+        role="button" tabIndex={0} aria-label={`${store.name} — ${label}`}
+        data-testid={`map-pin-${store.id}`} aria-pressed={active}
+        onClick={onSelect} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onSelect();}}}
+        className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400" />
     </g>
   );
 }
@@ -41,7 +33,7 @@ function Pin({ store, active, label, onSelect }) {
 export function StoreMap({ active, onSelect, now }) {
   return (
     <figure className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-asphalt-2" data-testid="store-map">
-      <svg viewBox="0 0 600 440" className="block h-auto w-full" role="img" aria-label="Mapa ilustrativo das lojas Alitas em Maputo e Matola">
+      <svg viewBox="0 0 600 440" className="block h-auto w-full" role="group" aria-label="Mapa ilustrativo das lojas Alitas em Maputo e Matola">
         <defs>
           <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse">
             <path d="M24 0H0V24" fill="none" stroke="rgba(255,255,255,.05)" />
