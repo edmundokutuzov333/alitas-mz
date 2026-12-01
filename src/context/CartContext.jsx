@@ -8,6 +8,7 @@ const CartContext = createContext(null);
 const CartFlightsContext = createContext(null);
 const CartBumpContext = createContext(0);
 const CartActionsContext = createContext(null);
+const CartActiveContext = createContext(false);
 const KEY = "alitas_cart_v1";
 
 const load = () => {
@@ -122,15 +123,17 @@ export function CartProvider({ children }) {
 
   const adjustQty = useCallback((id, delta) => commit(changeCart(currentItems.current, id, delta)), [commit]);
   const clear = useCallback(() => commit([]), [commit]);
-  const canAdd = useCallback((id) => (items.find((row) => row.id === id)?.qty ?? 0) < MAX_QUANTITY && summarizeCart(items).count < MAX_CART_ITEMS, [items]);
+  const summary = useMemo(() => summarizeCart(items), [items]);
+  const quantities = useMemo(() => new Map(items.map(row=>[row.id,row.qty])), [items]);
+  const canAdd = useCallback((id) => (quantities.get(id) ?? 0) < MAX_QUANTITY && summary.count < MAX_CART_ITEMS, [quantities, summary.count]);
 
   const value = useMemo(() => {
-    return { items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd, ...summarizeCart(items) };
-  }, [items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd]);
+    return { items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd, ...summary };
+  }, [items, open, cartActive, setOpen, finishClose, fly, adjustQty, clear, canAdd, summary]);
   const flightValue = useMemo(() => ({ flights, land }), [flights, land]);
   const actions = useMemo(() => ({ fly, canAdd }), [fly, canAdd]);
 
-  return <CartContext.Provider value={value}><CartActionsContext.Provider value={actions}><CartBumpContext.Provider value={bump}><CartFlightsContext.Provider value={flightValue}>{children}</CartFlightsContext.Provider></CartBumpContext.Provider></CartActionsContext.Provider></CartContext.Provider>;
+  return <CartActiveContext.Provider value={cartActive}><CartContext.Provider value={value}><CartActionsContext.Provider value={actions}><CartBumpContext.Provider value={bump}><CartFlightsContext.Provider value={flightValue}>{children}</CartFlightsContext.Provider></CartBumpContext.Provider></CartActionsContext.Provider></CartContext.Provider></CartActiveContext.Provider>;
 }
 
 export const useCart = () => useContext(CartContext);
@@ -138,3 +141,5 @@ export const useCart = () => useContext(CartContext);
 export const useCartFlights = () => useContext(CartFlightsContext);
 export const useCartBump = () => useContext(CartBumpContext);
 export const useCartActions = () => useContext(CartActionsContext);
+
+export const useCartActive = () => useContext(CartActiveContext);

@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { motion, useAnimationFrame, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { StarIcon } from "@/components/icons";
 
 const WORDS = ["Las Mejores Alitas Picantes", "Delivery ON", "Maputo · Matola", "Certificado Halal", "Txonado$"];
@@ -8,7 +8,7 @@ const wrap = (min, max, v) => {
   return ((((v - min) % r) + r) % r) + min;
 };
 
-function Band({ speed, className, textClass, starClass, testid }) {
+function Band({ speed, className, textClass, starClass, testid, paused }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const inView = useInView(ref, { margin: "160px 0px" });
@@ -19,15 +19,23 @@ function Band({ speed, className, textClass, starClass, testid }) {
   const dir = useRef(1);
   const x = useTransform(base, (v) => `${wrap(-25, 0, v)}%`);
 
-  useAnimationFrame((_, delta) => {
-    if (reduce || !inView || document.hidden || ref.current?.closest("[data-overlay-active]")) return;
-    let move = dir.current * speed * (delta / 1000);
-    const f = factor.get();
-    if (f < 0) dir.current = -1;
-    else if (f > 0) dir.current = 1;
-    move += dir.current * move * f;
-    base.set(base.get() + move);
-  });
+  useEffect(() => {
+    if (reduce || !inView || paused) return;
+    let raf=0, last=0;
+    const tick = time => {
+      if (document.hidden) return;
+      const delta=last ? Math.min(50,time-last) : 0;
+      last=time;
+      const f=Math.max(-6,Math.min(6,factor.get()));
+      if (f<0) dir.current=-1;
+      else if(f>0) dir.current=1;
+      base.set(wrap(-25,0,base.get()+dir.current*speed*(delta/1000)*(1+Math.abs(f))));
+      raf=requestAnimationFrame(tick);
+    };
+    const sync=()=>{cancelAnimationFrame(raf);last=0;if(!document.hidden)raf=requestAnimationFrame(tick);};
+    document.addEventListener("visibilitychange",sync);sync();
+    return()=>{cancelAnimationFrame(raf);document.removeEventListener("visibilitychange",sync);};
+  },[reduce,inView,paused,base,factor]);
 
   const row = (k) => (
     <span key={k} className="flex shrink-0 items-center" aria-hidden={k > 0 ? "true" : undefined}>
@@ -49,10 +57,11 @@ function Band({ speed, className, textClass, starClass, testid }) {
   );
 }
 
-export default function Marquee() {
+export default function Marquee({ paused = false }) {
   return (
     <section aria-label="Las Mejores Alitas Picantes · Delivery ON · Maputo e Matola · Certificado Halal" className="relative z-10 overflow-hidden py-12">
       <Band
+        paused={paused}
         speed={-1.3}
         testid="marquee-band-yellow"
         className="-mx-4 -rotate-2 border-y-4 border-asphalt bg-alitas-yellow py-4 sm:py-5"
@@ -60,6 +69,7 @@ export default function Marquee() {
         starClass="text-alitas-red"
       />
       <Band
+        paused={paused}
         speed={1}
         testid="marquee-band-dark"
         className="-mx-4 -mt-2 rotate-[1.5deg] border-y border-white/10 bg-asphalt-2 py-3"

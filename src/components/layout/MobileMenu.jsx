@@ -1,26 +1,27 @@
 import { imageProps } from "@/lib/media";
 import { useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { SOCIALS } from "@/data/brand";
 import { SOCIAL_ICON, StarIcon } from "@/components/icons";
 
-export function MobileMenu({ open, onClose, go, links }) {
+export function MobileMenu({ open, onClose, onExitComplete, go, links }) {
+  const reduce = useReducedMotion();
   const dialogRef = useRef(null);
-  useDialogFocus(open, dialogRef, onClose);
+  useDialogFocus(open, dialogRef, onClose, {restore:false});
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onExitComplete}>
       {open && (
         <motion.div
           ref={dialogRef} role="dialog" aria-modal="true" aria-label="Menu principal" tabIndex={-1}
           data-testid="mobile-menu"
           data-lenis-prevent
-          className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-alitas-red px-6 pb-10 pt-5 lg:hidden"
-          initial={{ clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)" }}
+          className="fixed inset-0 z-[65] flex flex-col overflow-y-auto overscroll-contain bg-alitas-red px-6 pb-10 pt-5"
+          initial={reduce ? false : { clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)" }}
           animate={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
           exit={{ clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)" }}
-          transition={{ duration: 0.55, ease: [0.7, 0, 0.2, 1] }}
+          transition={{ duration: reduce ? 0 : 0.55, ease: [0.7, 0, 0.2, 1] }}
         >
           <div className="flex items-center justify-between">
             <img {...imageProps("/assets/logo.png", "100px", 160)} alt="Alitas" className="h-10 w-auto" />

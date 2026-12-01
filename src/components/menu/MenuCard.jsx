@@ -1,6 +1,6 @@
 import { imageProps, MENU_SIZES } from "@/lib/media";
 import { memo, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { Check, Plus } from "lucide-react";
 import { useCartActions } from "@/context/CartContext";
 import { CAT_LABEL } from "@/data/brand";
@@ -58,9 +58,13 @@ function AddButton({ item }) {
 }
 
 export const MenuCard = memo(function MenuCard({ item, index }) {
+  const present = useIsPresent();
   return (
     <motion.article
       layout="position"
+      inert={!present ? true : undefined}
+      aria-hidden={!present ? true : undefined}
+      style={!present ? {pointerEvents:"none"} : undefined}
       data-testid={`menu-item-${item.id}`}
       initial={{ opacity: 0, y: 40, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}

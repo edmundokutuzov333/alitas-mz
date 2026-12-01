@@ -4,7 +4,7 @@ import "lenis/dist/lenis.css";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { SoundProvider } from "@/context/SoundContext";
-import { CartProvider, useCart } from "@/context/CartContext";
+import { CartProvider, useCartActive } from "@/context/CartContext";
 import { scroller } from "@/lib/scroll";
 import Ignition from "@/components/intro/Ignition";
 import Nav from "@/components/layout/Nav";
@@ -99,12 +99,22 @@ const StaticSocial = memo(SocialWall);
 const StaticFooter = memo(Footer);
 
 function Site() {
-  const { cartActive } = useCart();
+  const cartActive = useCartActive();
   const [intro, setIntro] = useState(() => ({ open: true, short: hasSeenIntro(), key: 0 }));
   const [ready, setReady] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpenState] = useState(false);
+  const [menuActive, setMenuActive] = useState(false);
+  const menuOpenRef = useRef(false);
+  const setMenuOpen = useCallback(next => {
+    menuOpenRef.current = next;
+    if (next) setMenuActive(true);
+    setMenuOpenState(next);
+  }, []);
+  const finishMenuClose = useCallback(() => {
+    if (!menuOpenRef.current) setMenuActive(false);
+  }, []);
 
-  const overlayActive = intro.open || cartActive || menuOpen;
+  const overlayActive = intro.open || cartActive || menuActive;
   useSmoothScroll(overlayActive, ready);
   useEffect(() => {
     const root = document.querySelector(".App");
@@ -132,7 +142,7 @@ function Site() {
     scroller.lenis?.scrollTo(0, { immediate: true, force: true });
     setReady(false);
     setIntro((s) => ({ open: true, short: false, key: s.key + 1 }));
-  }, []);
+  }, [setMenuOpen]);
 
   return (
     <div className="App" data-overlay-active={overlayActive ? "true" : undefined}>
@@ -142,10 +152,10 @@ function Site() {
       <ScrollProgress />
       {!overlayActive && <EmberField />}
       {!overlayActive && <CursorGlow />}
-      <Nav menuOpen={menuOpen} setMenuOpen={setMenuOpen} blocked={intro.open || cartActive} />
+      <Nav menuOpen={menuOpen} menuActive={menuActive} setMenuOpen={setMenuOpen} finishMenuClose={finishMenuClose} blocked={intro.open || cartActive} />
       <main id="main-content" tabIndex={-1} inert={overlayActive ? true : undefined} aria-hidden={overlayActive ? true : undefined}>
         <Hero ready={ready} />
-        <StaticMarquee />
+        <StaticMarquee paused={overlayActive} />
         <Combos />
         <Reveal><Menu /></Reveal>
         <BoltDivider />

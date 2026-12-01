@@ -40,6 +40,7 @@ const burstNoise = (c, { dur, freq, q = 1, type = "bandpass", gain = 0.5, attack
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(f).connect(g).connect(master);
   src.start(t);
+  src.onended = () => { src.disconnect(); f.disconnect(); g.disconnect(); };
   src.stop(t + dur + 0.05);
 };
 
@@ -78,6 +79,7 @@ export function boom() {
   g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
   o.connect(g).connect(master);
   o.start(t);
+  o.onended = () => { o.disconnect(); g.disconnect(); };
   o.stop(t + 1.5);
   burstNoise(c, { dur: 1.6, freq: 700, q: 0.5, type: "lowpass", gain: 0.8, attack: 0.01 });
   burstNoise(c, { dur: 0.35, freq: 4000, q: 1, type: "highpass", gain: 0.4 });
@@ -104,12 +106,15 @@ export function rumbleStart() {
   g.connect(master);
   src.start();
   o.start();
-  rumble = { src, f, o, g };
+  rumble = { src, f, o, og, g };
 }
 
 export function rumbleSet(h) {
   if (!rumble || !ctx) return;
   const t = ctx.currentTime;
+  rumble.g.gain.cancelScheduledValues(t);
+  rumble.f.frequency.cancelScheduledValues(t);
+  rumble.o.frequency.cancelScheduledValues(t);
   rumble.g.gain.setTargetAtTime(0.05 + h * 0.6, t, 0.05);
   rumble.f.frequency.setTargetAtTime(160 + h * 1400, t, 0.05);
   rumble.o.frequency.setTargetAtTime(38 + h * 70, t, 0.05);
@@ -128,6 +133,7 @@ export function rumbleStop() {
     try {
       r.src.stop();
       r.o.stop();
+      r.src.disconnect(); r.f.disconnect(); r.o.disconnect(); r.og.disconnect(); r.g.disconnect();
     } catch {
       /* already stopped */
     }

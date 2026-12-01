@@ -31,8 +31,9 @@ export function FlameTrail({ hostRef }) {
     let raf = 0;
     let running = false;
     let last = 0;
+    let width = 0, height = 0;
     const size = () => {
-      const w = host.clientWidth, h = host.clientHeight;
+      const w = width = host.clientWidth, h = height = host.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2200000 / Math.max(1,w*h)));
       c.width = Math.round(w * dpr);
       c.height = Math.round(h * dpr);
@@ -44,9 +45,10 @@ export function FlameTrail({ hostRef }) {
     if (!ro) window.addEventListener("resize", size);
 
     const tick = (t) => {
+      if (document.hidden || host.closest("[data-overlay-active]") || host.hasAttribute("data-motion-offscreen")) { running=false; P.length=0; ctx.clearRect(0,0,width,height); return; }
       const dt = Math.min((t - last) / 1000, 0.05);
       last = t;
-      ctx.clearRect(0, 0, host.clientWidth, host.clientHeight);
+      ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
       for (let i = P.length - 1; i >= 0; i--) {
         const p = P[i];
@@ -69,7 +71,7 @@ export function FlameTrail({ hostRef }) {
       if (P.length) raf = requestAnimationFrame(tick);
       else {
         running = false;
-        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.clearRect(0, 0, width, height);
       }
     };
 
@@ -102,7 +104,7 @@ export function FlameTrail({ hostRef }) {
       }
     };
 
-    const visibility = () => { if (document.hidden) { cancelAnimationFrame(raf); running = false; P.length = 0; ctx.clearRect(0,0,host.clientWidth,host.clientHeight); } };
+    const visibility = () => { if (document.hidden) { cancelAnimationFrame(raf); running = false; P.length = 0; ctx.clearRect(0,0,width,height); } };
     document.addEventListener("visibilitychange", visibility);
     host.addEventListener("pointermove", onMove, { passive: true });
     return () => {

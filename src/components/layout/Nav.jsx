@@ -1,5 +1,5 @@
 import { imageProps } from "@/lib/media";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Menu as MenuIcon, ShoppingBag } from "lucide-react";
 import { useCart, useCartBump } from "@/context/CartContext";
@@ -46,7 +46,11 @@ function CartButton() {
   );
 }
 
-export default function Nav({ menuOpen, setMenuOpen, blocked }) {
+export default function Nav({ menuOpen, menuActive, setMenuOpen, finishMenuClose, blocked }) {
+  const pendingNav = useRef(null);
+  const hadMenu = useRef(false);
+  const menuTrigger = useRef(null);
+  const logo = useRef(null);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 40);
@@ -55,20 +59,45 @@ export default function Nav({ menuOpen, setMenuOpen, blocked }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const resize = () => { if (query.matches && menuOpen) setMenuOpen(false); };
+    resize();
+    query.addEventListener("change", resize);
+    return () => query.removeEventListener("change", resize);
+  }, [menuOpen, setMenuOpen]);
+
+  useEffect(() => {
+    if (menuActive) { hadMenu.current = true; return; }
+    if (!hadMenu.current) return;
+    hadMenu.current = false;
+    const id = pendingNav.current;
+    pendingNav.current = null;
+    const raf = requestAnimationFrame(() => {
+      if (id) scrollToId(id);
+      else {
+        const target = menuTrigger.current?.getClientRects().length ? menuTrigger.current : logo.current;
+        target?.focus({preventScroll:true});
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [menuActive]);
+
   const go = (id) => {
-    setMenuOpen(false);
-    requestAnimationFrame(() => scrollToId(id));
+    if (menuActive) { pendingNav.current = id; setMenuOpen(false); }
+    else requestAnimationFrame(() => scrollToId(id));
   };
 
   return (
+    <>
     <header
       data-testid="site-header"
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
         solid ? "border-b border-white/10 bg-asphalt/80 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav inert={blocked || menuOpen ? true : undefined} aria-hidden={blocked || menuOpen ? true : undefined} className="alitas-nav-row mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
-        <button type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="alitas-nav-brand shrink-0">
+      <nav inert={blocked || menuActive ? true : undefined} aria-hidden={blocked || menuActive ? true : undefined} className="alitas-nav-row mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
+        <button ref={logo} type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="alitas-nav-brand shrink-0">
           <img {...imageProps("/assets/logo.png", "(min-width: 640px) 120px, 90px", 160)} alt="Alitas — Las Mejores Alitas Picantes" className="h-9 w-auto sm:h-12" />
         </button>
         <ul className="alitas-nav-links hidden items-center gap-1 lg:flex">
@@ -91,6 +120,7 @@ export default function Nav({ menuOpen, setMenuOpen, blocked }) {
           <CartButton />
           <button
             type="button"
+            ref={menuTrigger}
             data-testid="nav-mobile-menu-button"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}
@@ -101,7 +131,8 @@ export default function Nav({ menuOpen, setMenuOpen, blocked }) {
           </button>
         </div>
       </nav>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} go={go} links={NAV_LINKS} />
     </header>
+    <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} onExitComplete={finishMenuClose} go={go} links={NAV_LINKS} />
+    </>
   );
 }

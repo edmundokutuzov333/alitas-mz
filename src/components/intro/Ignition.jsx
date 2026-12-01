@@ -167,6 +167,13 @@ export default function Ignition({ short, onDone }) {
     setHint(heat.current > 0.04 ? "cooling" : "idle");
   }, []);
 
+  useEffect(() => {
+    const visibility = () => { if (document.hidden) release(); };
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("blur", release);
+    return () => { document.removeEventListener("visibilitychange", visibility); window.removeEventListener("blur", release); };
+  }, [release]);
+
   const skip = useCallback(() => {
     sfx.rumbleStop();
     onDone();

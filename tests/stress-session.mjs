@@ -17,7 +17,7 @@ async function run(profile,iteration){
  const context=await browser.newContext(Object.fromEntries(Object.entries(profile).filter(([k])=>k!=="name")));
  const page=await context.newPage();page.setDefaultTimeout(12000);
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- const failed=[];page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(base))failed.push(r.status()+" "+r.url());});
+ const failed=[];page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(base)&&!(r.status()===503&&r.url().endsWith("/api/order/prepare")))failed.push(r.status()+" "+r.url());});
  await page.addInitScript(()=>{
    window.__stress={lcp:0,shifts:[],long:[],frames:[],events:[]};
    const watch=(type,fn)=>{try{new PerformanceObserver(list=>list.getEntries().forEach(fn)).observe({type,buffered:true});}catch{}};
@@ -63,9 +63,11 @@ async function run(profile,iteration){
    await page.setViewportSize({width:390,height:844});
    await page.getByTestId("nav-mobile-menu-button").click();
    await page.getByTestId("mobile-menu").waitFor();
+   await page.waitForFunction(()=>{const r=document.querySelector("[data-testid=mobile-menu]")?.getBoundingClientRect();return r&&r.height>=innerHeight-1&&r.width>=innerWidth-1;},null,{timeout:2500});
    await page.setViewportSize({width:1440,height:900});
    await page.waitForFunction(()=>!document.querySelector(".App[data-overlay-active]"),null,{timeout:2500});
    assert.equal(await page.locator("main").getAttribute("inert"),null);
+   assert.notEqual(await page.evaluate(()=>document.documentElement.style.overflow),"hidden");
    await page.getByTestId("cart-drawer-trigger").click();
    await page.getByTestId("cart-close").click();
    await page.getByTestId("cart-drawer").waitFor({state:"detached"});
@@ -101,6 +103,20 @@ async function run(profile,iteration){
    }
    assert.equal(await page.getByTestId("cart-count-badge").textContent(),"6");
   });
+  await check("network_recovery",async()=>{
+   await page.getByTestId("cart-drawer-trigger").click();
+   const endpoint="**/api/order/prepare";
+   await page.route(endpoint,route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"Teste de recuperação"})}));
+   await page.getByTestId("cart-validate").click();
+   await page.getByText("Teste de recuperação",{exact:true}).waitFor();
+   assert.equal(await page.getByTestId("cart-send").count(),0);
+   await page.unroute(endpoint);
+   await page.getByTestId("cart-validate").click();
+   await page.getByTestId("cart-send").waitFor();
+   assert.match(decodeURIComponent(await page.getByTestId("cart-send").getAttribute("href")),/2700|2[.\\s]?700/);
+   await page.getByTestId("cart-close").click();
+   await page.getByTestId("cart-drawer").waitFor({state:"detached"});
+  });
   const after=await heap();
   row.metrics.heapBefore=before;row.metrics.heapAfter=after;
   const m=await page.evaluate(()=>({data:window.__stress,resources:performance.getEntriesByType("resource").filter(e=>e.name.startsWith(location.origin)).reduce((n,e)=>n+e.transferSize,0),nodes:document.querySelectorAll("*").length}));
@@ -112,6 +128,6 @@ async function run(profile,iteration){
  }catch(e){row.fatal=String(e.message).slice(0,700)}
  finally{await context.close();rows.push(row);console.log("STRESS",JSON.stringify(row));}
 }
-try{for(let i=1;i<=repeat;i++)for(const p of profiles)await run(p,i);}
+try{for(let i=1;i<=repeat;i++)for(const p of profiles)await run(p,Number(process.env.STRESS_OFFSET??"0")+i);}
 finally{await browser.close();mkdirSync("stress-reports",{recursive:true});writeFileSync("stress-reports/session.json",JSON.stringify(rows,null,2));}
 if(rows.some(r=>!r.pass))process.exitCode=1;
