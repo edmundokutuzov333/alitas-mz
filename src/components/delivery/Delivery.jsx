@@ -1,4 +1,4 @@
-import { imageProps } from "@/lib/media";
+import { BRAND_MEDIA, imageProps } from "@/lib/media";
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, Instagram } from "lucide-react";
@@ -26,7 +26,7 @@ function FrontFace() {
     <div className="relative h-full w-full bg-alitas-yellow">
       <div className="absolute inset-x-0 top-0 h-5 bg-[#EDC400]" style={{ backgroundImage: "repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 10px)" }} />
       <div className="halftone-ink absolute inset-0 opacity-30" />
-      <img className="absolute left-[10%] top-12 w-[80%]" alt="" draggable="false" {...imageProps("/assets/logo.png", "192px", 320)} loading="lazy" decoding="async" />
+      <img className="absolute left-[10%] top-12 w-[80%]" alt="" draggable="false" {...imageProps(BRAND_MEDIA.logo, "192px", 320)} loading="lazy" decoding="async" />
       <div className="absolute inset-x-0 top-[150px] flex items-center justify-center gap-2 text-alitas-red">
         <Instagram className="h-5 w-5" />
         <span className="font-display text-xl font-black italic">ALITASMZ</span>

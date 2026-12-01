@@ -1,4 +1,4 @@
-import { imageProps } from "@/lib/media";
+import { BRAND_MEDIA, imageProps } from "@/lib/media";
 import { useRef } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -24,7 +24,7 @@ export function MobileMenu({ open, onClose, onExitComplete, go, links }) {
           transition={{ duration: reduce ? 0 : 0.55, ease: [0.7, 0, 0.2, 1] }}
         >
           <div className="flex items-center justify-between">
-            <img {...imageProps("/assets/logo.png", "100px", 160)} alt="Alitas" className="h-10 w-auto" />
+            <img {...imageProps(BRAND_MEDIA.logo, "100px", 160)} alt="Alitas" className="h-10 w-auto" />
             <button type="button" data-dialog-initial data-testid="mobile-menu-close" onClick={onClose} aria-label="Fechar menu" className="grid h-12 w-12 place-items-center rounded-full bg-asphalt text-white">
               <X className="h-6 w-6" />
             </button>

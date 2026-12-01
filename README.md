@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/assets/logo.png" alt="ALITAS — Las Mejores Alitas Picantes" width="280" />
+  <img src="public/brand/logo.png" alt="ALITAS — Las Mejores Alitas Picantes" width="280" />
   <br />
   <img src="docs/readme/heat-banner.svg" alt="ALITAS MZ — Digital Experience · Maputo / Matola" width="100%" />
   <h1>ALITAS MZ · DIGITAL EXPERIENCE</h1>
@@ -821,7 +821,10 @@ Não existe ficheiro LICENSE no repositório na revisão documentada. Não se pr
 ---
 
 <div align="center">
-  <img src="public/assets/logo.png" alt="ALITAS" width="110" />
+  <img src="public/brand/logo.png" alt="ALITAS" width="110" />
   <p><strong>LAS MEJORES · MAPUTO / MATOLA · DELIVERY ON</strong></p>
   <sub>Idealizado e desenvolvido pela <strong>Oryon Mozambique™</strong></sub>
 </div>
+
+### Brand asset provenance
+`public/newlogos/` contains the supplied original PNGs, unmodified. `public/brand/` provides byte-identical master aliases and verified lossless responsive derivatives. `src/data/brand-media.json` records dimensions, source hashes and derivatives. `scripts/prepare-brand-media.py` regenerates them; the original artwork is retained in the backup branch `backup/original-logos-2026-12-01`. The browser uses the new assets without replacing the animation engine.

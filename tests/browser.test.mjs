@@ -30,6 +30,7 @@ test("SSR document exposes menu and store contacts before hydration", async () =
     assert.equal(response.status(), 200);
     assert.equal(response.headers()["x-frame-options"], "DENY");
     assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), "https://alitas-mz.vercel.app/");
+    assert.equal(await page.locator('link[rel=icon][sizes="48x48"]').getAttribute("href"),"/brand/favicon-48.png");
     await page.getByRole("heading", { name: "Alitas · Maputo e Matola" }).waitFor();
     await page.getByRole("heading", { name: "Mexican Combo", exact: true }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Pedir no WhatsApp" }).count(), 4);
@@ -108,6 +109,10 @@ test("full motion ignition responds to holding and releases into the site", asyn
     assert.ok(rect);
     await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
     await page.mouse.down();
+    const artwork=page.getByTestId("ignition-brand-logo");
+    await artwork.evaluate(el=>el.decode());
+    assert.match(await artwork.evaluate(el=>new URL(el.currentSrc).pathname),/^\/brand\/logo-/);
+    await page.waitForFunction(()=>{const img=document.querySelector("[data-testid=ignition-brand-logo]");return img&&Number(getComputedStyle(img.parentElement).opacity)>.95;},{},{timeout:10000});
     await page.getByTestId("ignition-overlay").waitFor({ state: "detached", timeout: 15000 });
     await page.mouse.up();
     await page.getByTestId("hero-section").waitFor();
@@ -255,7 +260,7 @@ test("mobile selects lighter images and pauses offscreen motion without removing
       return {logo:img('[data-testid="nav-logo"] img'),hero:img('[data-testid="hero-chef-card"] img')};
     });
     console.log("Mobile selected media",JSON.stringify(selections));
-    assert.match(selections.logo.src,/^\/media\/logo-/);
+    assert.match(selections.logo.src,/^\/brand\/logo-/);
     assert.match(selections.hero.src,/^\/media\/chef-bags-/);
     assert.equal(await page.getByTestId("combo-add-mexican-combo").count(),1);
     assert.equal(await page.getByTestId("combos-desktop-track").count(),0);
@@ -275,4 +280,24 @@ test("desktop keeps the pinned combo experience with no duplicate cards",async()
     assert.equal(await page.getByTestId("combo-add-mexican-combo").count(),1);
     assert.equal(await page.getByTestId("combo-add-txonados-mini").count(),1);
   }finally{await context.close();}
+});
+
+test("new brand artwork retains the existing footer and Halal animation layers",async()=>{
+  for(const width of [390,1440]){
+    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"no-preference"});
+    try{
+      const page=await context.newPage();await enter(page);
+      const footer=page.getByTestId("footer-brand-logo");
+      await footer.scrollIntoViewIfNeeded();await footer.evaluate(el=>el.decode());
+      await page.waitForFunction(()=>{const img=document.querySelector("[data-testid=footer-brand-logo]");return img&&getComputedStyle(img.parentElement).getPropertyValue("--alitas-logo-mask").includes("/brand/logo-");});
+      assert.match(await footer.evaluate(el=>new URL(el.currentSrc).pathname),/^\/brand\/logo-/);
+      const seal=page.getByTestId("halal-seal");await seal.scrollIntoViewIfNeeded();
+      await seal.locator("img").evaluate(el=>el.decode());
+      assert.match(await seal.locator("img").evaluate(el=>new URL(el.currentSrc).pathname),/^\/brand\/halal-/);
+      assert.equal(await seal.locator(".shine-sweep").count(),1);
+      assert.equal(await page.getByTestId("site-footer").locator(".logo-shine").count(),1);
+      assert.match(await page.getByTestId("site-footer").locator('img[alt="Selo Certificado Halal"]').getAttribute("src"),/^\/brand\/halal-/);
+      assert.equal(await page.locator('img[src="/assets/logo.png"],img[src="/assets/halal.png"]').count(),0);
+    }finally{await context.close();}
+  }
 });

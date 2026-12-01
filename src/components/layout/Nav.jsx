@@ -1,4 +1,4 @@
-import { imageProps } from "@/lib/media";
+import { BRAND_MEDIA, imageProps } from "@/lib/media";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Menu as MenuIcon, ShoppingBag } from "lucide-react";
@@ -99,7 +99,7 @@ export default function Nav({ menuOpen, menuActive, setMenuOpen, finishMenuClose
     >
       <nav inert={blocked || menuActive ? true : undefined} aria-hidden={blocked || menuActive ? true : undefined} className="alitas-nav-row mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8" aria-label="Principal">
         <button ref={logo} type="button" onClick={() => go("top")} data-testid="nav-logo" aria-label="Voltar ao início" className="alitas-nav-brand shrink-0">
-          <img {...imageProps("/assets/logo.png", "(min-width: 640px) 120px, 90px", 160)} alt="Alitas — Las Mejores Alitas Picantes" className="h-9 w-auto sm:h-12" />
+          <img {...imageProps(BRAND_MEDIA.logo, "(min-width: 640px) 120px, 90px", 160)} alt="Alitas — Las Mejores Alitas Picantes" className="h-9 w-auto sm:h-12" />
         </button>
         <ul className="alitas-nav-links hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (

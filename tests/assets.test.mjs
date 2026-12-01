@@ -43,3 +43,33 @@ test("responsive media preserves sources, dimensions, quality and byte savings",
   assert.ok(count>=40);
   assert.equal(imageProps("/unknown.png","100px").src,"/unknown.png");
 });
+
+import brand from "../src/data/brand-media.json" with {type:"json"};
+import { BRAND_MEDIA } from "../src/lib/media.js";
+test("supplied brand masters are byte-identical and all display derivatives are verified",()=>{
+  assert.equal(Object.keys(brand).length,3);
+  for (const [name,entry] of Object.entries(brand)) {
+    const original=readFileSync(new URL(entry.original,root));
+    const canonical=readFileSync(new URL(entry.src.slice(1),root));
+    assert.deepEqual(canonical,original,name);
+    assert.equal(createHash("sha256").update(canonical).digest("hex"),entry.sha256);
+    assert.equal(canonical.readUInt32BE(16),entry.width);
+    assert.equal(canonical.readUInt32BE(20),entry.height);
+    assert.ok(entry.variants.length>0);
+    for(const v of entry.variants){
+      const bytes=readFileSync(new URL(v.src.slice(1),root));
+      assert.equal(bytes.length,v.bytes);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"),v.sha256);
+      assert.equal(bytes.toString("ascii",8,12),"WEBP");
+      assert.ok(v.bytes<entry.bytes);
+    }
+    assert.equal(imageProps(entry.src,"160px",160).width,entry.width);
+  }
+  for(const icon of brand.emblem.icons){
+    const bytes=readFileSync(new URL(icon.src.slice(1),root));
+    assert.equal(bytes.readUInt32BE(16),icon.width);
+    assert.equal(bytes.readUInt32BE(20),icon.height);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"),icon.sha256);
+  }
+  assert.deepEqual(readFileSync(new URL("favicon.png",root)),readFileSync(new URL(BRAND_MEDIA.favicon.slice(1),root)));
+});

@@ -1,4 +1,4 @@
-import { imageProps, HERO_SIZES } from "@/lib/media";
+import { BRAND_MEDIA, imageProps, HERO_SIZES } from "@/lib/media";
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?url";
@@ -42,7 +42,7 @@ function Splash({ recovered = false }: { recovered?: boolean }) {
   return (
     <main className="min-h-screen bg-asphalt px-5 py-12 text-white" aria-label="Alitas MZ">
       <div className="mx-auto max-w-4xl">
-        <img {...imageProps("/assets/logo.png", "160px", 160)} alt="Alitas" className="w-40" />
+        <img {...imageProps(BRAND_MEDIA.logo, "160px", 160)} alt="Alitas" className="w-40" />
         <h1 className="mt-6 font-display text-5xl font-black uppercase italic">Alitas · Maputo e Matola</h1>
         <p className="mt-4">Alitas, burgers, burritos e combos. Entrega e levantamento na loja.</p>
         {recovered && <div role="status" className="mt-4 rounded-xl border border-white/20 p-4" data-testid="experience-recovery"><p>A experiência interactiva não carregou. O menu e os contactos continuam disponíveis.</p><button type="button" onClick={() => window.location.reload()} className="mt-3 text-alitas-yellow underline">Recarregar experiência</button></div>}
@@ -70,7 +70,7 @@ const structuredData = {
       "@type": "Organization",
       name: "Alitas MZ",
       url: "https://alitas-mz.vercel.app/",
-      logo: "https://alitas-mz.vercel.app/assets/logo.png",
+      logo: `https://alitas-mz.vercel.app${BRAND_MEDIA.logo}`,
       sameAs: ["https://www.instagram.com/alitasmz/", "https://www.facebook.com/AlitasMoz/"],
     },
     {

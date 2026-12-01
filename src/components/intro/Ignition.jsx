@@ -1,4 +1,4 @@
-import { imageProps } from "@/lib/media";
+import { BRAND_MEDIA, imageProps } from "@/lib/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { motion, useReducedMotion } from "framer-motion";
@@ -45,7 +45,7 @@ function CalmIntro({ onSkip }) {
   useDialogFocus(true, ref, onSkip);
   return (
     <motion.div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Abertura do site Alitas" data-testid="ignition-overlay" className="fixed inset-0 z-[100] grid place-items-center bg-asphalt" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <img {...imageProps("/assets/logo.png", "(min-width: 800px) 640px, 80vw", 640)} alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(80vw,640px)]" />
+      <img {...imageProps(BRAND_MEDIA.logo, "(min-width: 800px) 640px, 80vw", 640)} alt="Alitas — Las Mejores Alitas Picantes" className="w-[min(80vw,640px)]" />
       <button data-dialog-initial type="button" data-testid="ignition-skip-button" onClick={onSkip} className="absolute right-5 top-5 h-11 rounded-full border border-white/25 px-5 font-display text-lg font-bold text-white">
         SALTAR ›
       </button>
@@ -202,14 +202,23 @@ export default function Ignition({ short, onDone }) {
       <TopBar onSkip={skip} />
 
       <div ref={stageRef} className="relative z-10 flex h-full flex-col items-center justify-center px-3 pb-8 pt-16">
-        <Tagline lit={lit} top />
-        <div className="flex items-center justify-center" style={{ perspective: 1000 }}>
-          <Wing side="left" lit={lit} />
-          <IgnTitle lit={lit} />
-          <Wing side="right" lit={lit} />
+        <div className="relative flex flex-col items-center">
+          {/* Keep the original wing/title/star assembly, timing and spring effects.
+              Resolve the completed emblem to the supplied artwork, with no change to the ignition lifecycle. */}
+          <motion.div className="flex flex-col items-center" aria-hidden={lit ? true : undefined} initial={false} animate={{opacity:lit ? 0 : 1}} transition={{delay:lit ? 1.05 : 0,duration:0.3}}>
+            <Tagline lit={lit} top />
+            <div className="flex items-center justify-center" style={{ perspective: 1000 }}>
+              <Wing side="left" lit={lit} />
+              <IgnTitle lit={lit} />
+              <Wing side="right" lit={lit} />
+            </div>
+            <Tagline lit={lit} />
+            <StarsRow lit={lit} />
+          </motion.div>
+          <motion.div className="pointer-events-none absolute inset-0 grid place-items-center" initial={false} animate={{opacity:lit ? 1 : 0}} transition={{delay:lit ? 1.05 : 0,duration:0.3}} aria-hidden={!lit}>
+            <img {...imageProps(BRAND_MEDIA.logo,"(min-width: 800px) 640px, 80vw",640)} data-testid="ignition-brand-logo" alt="Alitas — Las Mejores Alitas Picantes" className="h-auto w-[min(80vw,640px)] max-h-full object-contain" decoding="async" />
+          </motion.div>
         </div>
-        <Tagline lit={lit} />
-        <StarsRow lit={lit} />
         <HoldButton btnRef={btnRef} ringRef={ringRef} pctRef={pctRef} stage={stage} hint={hint} hidden={lit} onPress={press} onRelease={release} />
       </div>
 

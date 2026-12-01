@@ -43,9 +43,9 @@ jobs:
           test -s .vercel/output/static/sitemap.xml
           test -s .vercel/output/static/release.json
           node scripts/check-bundle.mjs
-          while IFS= read -r path; do
+          while IFS= read -r -d '' path; do
             test -s ".vercel/output/static/${path#public/}" || { echo "Missing deployed asset: $path"; exit 1; }
-          done < <(git ls-files public)
+          done < <(git ls-files -z public)
 
   browser:
     runs-on: ubuntu-24.04

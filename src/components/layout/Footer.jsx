@@ -1,4 +1,4 @@
-import { imageProps } from "@/lib/media";
+import { BRAND_MEDIA, imageProps } from "@/lib/media";
 import { motion } from "framer-motion";
 import { ArrowUp, Flame, Phone } from "lucide-react";
 import { SOCIALS, STORES } from "@/data/brand";
@@ -39,7 +39,7 @@ export default function Footer({ onReplay }) {
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformPerspective: 900 }}
         >
-          <img {...imageProps("/assets/logo.png", "(min-width: 960px) 896px, calc(100vw - 40px)", 960)} alt="Alitas — Las Mejores Alitas Picantes" className="block w-full h-auto" loading="lazy" decoding="async" onLoad={event=>event.currentTarget.parentElement?.style.setProperty("--alitas-logo-mask", `url("${event.currentTarget.currentSrc}")`)} />
+          <img {...imageProps(BRAND_MEDIA.logo, "(min-width: 960px) 896px, calc(100vw - 40px)", 960)} data-testid="footer-brand-logo" alt="Alitas — Las Mejores Alitas Picantes" className="block w-full h-auto" loading="lazy" decoding="async" onLoad={event=>event.currentTarget.parentElement?.style.setProperty("--alitas-logo-mask", `url("${event.currentTarget.currentSrc}")`)} />
           <span className="logo-shine absolute inset-0" style={{ WebkitMaskImage: "var(--alitas-logo-mask, linear-gradient(transparent,transparent))", maskImage: "var(--alitas-logo-mask, linear-gradient(transparent,transparent))" }} aria-hidden="true" />
         </motion.div>
 
@@ -63,7 +63,7 @@ export default function Footer({ onReplay }) {
               })}
             </div>
             <div className="mt-8 flex items-center gap-4">
-              <img {...imageProps("/assets/halal.png", "64px", 160)} alt="Selo Certificado Halal" className="h-16 w-16 rounded-full" loading="lazy" />
+              <img {...imageProps(BRAND_MEDIA.halal, "64px", 160)} alt="Selo Certificado Halal" className="h-16 w-16 shrink-0 object-contain" loading="lazy" />
               <p className="text-sm text-zinc-300">Certificado Halal.</p>
             </div>
           </div>
