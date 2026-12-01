@@ -53,7 +53,8 @@ export default function Nav({ menuOpen, menuActive, setMenuOpen, finishMenuClose
   const logo = useRef(null);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
-    const on = () => setSolid(window.scrollY > 40);
+    let last;
+    const on = () => {const next=window.scrollY>40;if(next!==last){last=next;setSolid(next);}};
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);

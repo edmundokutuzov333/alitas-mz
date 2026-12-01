@@ -1,5 +1,5 @@
 import { imageProps } from "@/lib/media";
-import { useRef, useSyncExternalStore } from "react";
+import { memo, useRef, useSyncExternalStore } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useState } from "react";
 import { ArrowDown, Plus } from "lucide-react";
@@ -100,16 +100,17 @@ function ComboPanel({ combo, index, globalProgress }) {
   );
 }
 
-export default function Combos() {
+function Combos() {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
   const reduced = useReducedMotion();
   const desktop = useSyncExternalStore(subscribeDesktop, getDesktop, getServerDesktop) && !reduced;
   const x = useTransform(smooth, [0.1, 0.9], ["0%", `-${((COMBOS.length - 1) / COMBOS.length) * 100}%`]);
-  const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
+  const bar = useTransform(smooth, [0, 1], [0, 1]);
   const [current, setCurrent] = useState(0);
-  useMotionValueEvent(smooth, "change", (v) => setCurrent(Math.min(COMBOS.length - 1, Math.round(v * (COMBOS.length - 1)))));
+  const previous = useRef(0);
+  useMotionValueEvent(smooth, "change", (v) => { const next = Math.max(0,Math.min(COMBOS.length - 1, Math.round(v * (COMBOS.length - 1)))); if(next !== previous.current){previous.current=next;setCurrent(next);} });
 
   return (
     <section ref={ref} className={desktop ? "relative lg:h-[260vh]" : "relative"} id="combos" aria-label="Combos em destaque">
@@ -126,7 +127,7 @@ export default function Combos() {
         <div className="absolute inset-x-8 bottom-8 flex items-center gap-4 font-mono text-xs tracking-[0.25em] text-zinc-400">
           <span>0{current + 1} / 0{COMBOS.length}</span>
           <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/10">
-            <motion.div className="h-full bg-alitas-yellow" style={{ width: bar }} />
+            <motion.div className="h-full origin-left bg-alitas-yellow" style={{ scaleX: bar }} />
           </div>
           <span className="flex items-center gap-2">
             CONTINUA A DESCER <ArrowDown className="h-4 w-4 animate-bounce text-alitas-yellow" />
@@ -145,3 +146,5 @@ export default function Combos() {
     </section>
   );
 }
+
+export default memo(Combos);

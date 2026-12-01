@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { memo, useEffect, useRef } from "react";
+import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { scrollToId } from "@/lib/scroll";
@@ -14,25 +14,25 @@ import { OpenNow } from "./OpenNow";
 const ease = [0.16, 1, 0.3, 1];
 const clamp = (v) => Math.max(-0.5, Math.min(0.5, v));
 
-function useTilt(ref) {
+function useTilt(ref, active) {
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 70, damping: 18 });
   const sy = useSpring(my, { stiffness: 70, damping: 18 });
 
   useEffect(() => {
-    if (!window.matchMedia("(pointer: coarse)").matches) return undefined;
+    if (!active || !window.matchMedia("(pointer: coarse)").matches) return undefined;
     const on = (e) => {
-      if (e.gamma == null) return;
+      if (document.hidden || e.gamma == null || e.beta == null) return;
       mx.set(clamp(e.gamma / 60));
       my.set(clamp((e.beta - 45) / 60));
     };
     window.addEventListener("deviceorientation", on);
     return () => window.removeEventListener("deviceorientation", on);
-  }, [mx, my]);
+  }, [mx, my, active]);
 
   const onPointerMove = (e) => {
-    if (e.pointerType !== "mouse" || !ref.current) return;
+    if (!active || e.pointerType !== "mouse" || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5);
     my.set((e.clientY - r.top) / r.height - 0.5);
@@ -50,10 +50,13 @@ function Fade({ ready, delay, children, className = "" }) {
   );
 }
 
-export default function Hero({ ready }) {
+function Hero({ ready, paused }) {
   const ref = useRef(null);
   const { count, setOpen } = useCart();
-  const { sx, sy, onPointerMove } = useTilt(ref);
+  const reduce = useReducedMotion();
+  const visible = useInView(ref, {margin:"120px 0px"});
+  const active = ready && visible && !paused && !reduce;
+  const { sx, sy, onPointerMove } = useTilt(ref, active);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
   const cardY = useTransform(scrollYProgress, [0, 1], ["0%", "-10%"]);
@@ -105,9 +108,11 @@ export default function Hero({ ready }) {
       >
         DESCE · O FOGO CONTINUA
         <span className="relative h-10 w-px overflow-hidden bg-white/15">
-          <motion.span className="absolute inset-x-0 top-0 h-1/2 bg-alitas-yellow" animate={{ y: ["-100%", "200%"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
+          <span className="alitas-scroll-hint absolute inset-x-0 top-0 h-1/2 bg-alitas-yellow" />
         </span>
       </motion.div>
     </section>
   );
 }
+
+export default memo(Hero);

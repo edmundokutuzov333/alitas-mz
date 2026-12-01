@@ -1,5 +1,5 @@
 import { imageProps, HERO_SIZES } from "@/lib/media";
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?url";
 import experienceCSS from "../styles/experience.css?url";
@@ -38,13 +38,14 @@ export const Route = createFileRoute("/")({
 
 // Useful server-rendered document while the interactive experience hydrates,
 // including direct store contacts for visitors with JavaScript disabled.
-function Splash() {
+function Splash({ recovered = false }: { recovered?: boolean }) {
   return (
     <main className="min-h-screen bg-asphalt px-5 py-12 text-white" aria-label="Alitas MZ">
       <div className="mx-auto max-w-4xl">
         <img {...imageProps("/assets/logo.png", "160px", 160)} alt="Alitas" className="w-40" />
         <h1 className="mt-6 font-display text-5xl font-black uppercase italic">Alitas · Maputo e Matola</h1>
         <p className="mt-4">Alitas, burgers, burritos e combos. Entrega e levantamento na loja.</p>
+        {recovered && <div role="status" className="mt-4 rounded-xl border border-white/20 p-4" data-testid="experience-recovery"><p>A experiência interactiva não carregou. O menu e os contactos continuam disponíveis.</p><button type="button" onClick={() => window.location.reload()} className="mt-3 text-alitas-yellow underline">Recarregar experiência</button></div>}
         <a className="mt-6 inline-block text-alitas-yellow underline" href="#menu-inicial">Ver menu</a>
         <section id="menu-inicial" className="mt-8">
           <h2 className="font-display text-3xl font-bold">Menu</h2>
@@ -90,14 +91,21 @@ const structuredData = {
   ],
 };
 
+class ExperienceBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { document.documentElement.style.removeProperty("overflow"); }
+  render() { return this.state.failed ? <Splash recovered /> : this.props.children; }
+}
+
 function Index() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <ClientOnly fallback={<Splash />}>
-        <Suspense fallback={<Splash />}>
+        <ExperienceBoundary><Suspense fallback={<Splash />}>
           <AlitasApp />
-        </Suspense>
+        </Suspense></ExperienceBoundary>
       </ClientOnly>
     </>
   );

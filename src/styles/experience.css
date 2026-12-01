@@ -137,3 +137,12 @@ html { scroll-padding-top:88px; scroll-padding-bottom:24px; }
 /* The noise tile still moves, without rasterising a layer three times the viewport dimensions. */
 .App .grain { animation-name:alitas-grain; }
 @keyframes alitas-grain {0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,9px)}40%{transform:translate(9px,-15px)}60%{transform:translate(-16px,6px)}80%{transform:translate(12px,15px)}}
+
+/* Keep moving indicators compositor-only and suspend them with their section. */
+.alitas-scroll-hint {animation:alitas-scroll-hint 1.6s ease-in-out infinite;}
+@keyframes alitas-scroll-hint {0%,100%{transform:translateY(-100%)}50%{transform:translateY(200%)}}
+.alitas-empty-chili {animation:alitas-empty-chili 2.4s ease-in-out infinite;}
+@keyframes alitas-empty-chili {0%,100%{transform:rotate(0) scale(1)}33%{transform:rotate(-8deg) scale(1.08)}66%{transform:rotate(8deg) scale(1.04)}}
+.App [data-motion-offscreen] :is(.alitas-scroll-hint,.animate-ping),.App[data-overlay-active] main :is(.alitas-scroll-hint,.animate-ping),.App[data-document-hidden] :is(.alitas-scroll-hint,.animate-ping,.alitas-empty-chili) {animation-play-state:paused!important;}
+/* Retain the header's frosted look without animating the costly blur radius. */
+.App [data-testid="site-header"] {transition-property:background-color,border-color;}

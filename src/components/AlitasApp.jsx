@@ -91,6 +91,7 @@ function useSmoothScroll(paused, ready) {
   }, [paused, reduce]);
 }
 
+const StaticMenu = memo(Menu);
 const StaticMarquee = memo(Marquee);
 const StaticStores = memo(Stores);
 const StaticDelivery = memo(Delivery);
@@ -154,10 +155,10 @@ function Site() {
       {!overlayActive && <CursorGlow />}
       <Nav menuOpen={menuOpen} menuActive={menuActive} setMenuOpen={setMenuOpen} finishMenuClose={finishMenuClose} blocked={intro.open || cartActive} />
       <main id="main-content" tabIndex={-1} inert={overlayActive ? true : undefined} aria-hidden={overlayActive ? true : undefined}>
-        <Hero ready={ready} />
+        <Hero ready={ready} paused={overlayActive} />
         <StaticMarquee paused={overlayActive} />
         <Combos />
-        <Reveal><Menu /></Reveal>
+        <Reveal><StaticMenu /></Reveal>
         <BoltDivider />
         <Reveal><StaticStores /></Reveal>
         <Reveal><StaticDelivery /></Reveal>

@@ -39,6 +39,11 @@ export default function CartDrawer() {
   const [error, setError] = useState("");
   const [quote, setPrepared] = useState(null);
   const requestRef = useRef(null);
+  const returnToMenu = useRef(false);
+  const afterClose = () => {
+    finishClose();
+    if (returnToMenu.current) {returnToMenu.current=false; requestAnimationFrame(()=>requestAnimationFrame(()=>scrollToId("menu")));}
+  };
   const store = STORES.find((s) => s.id === storeId) ?? STORES[0];
 
   useDialogFocus(open, dialogRef, () => setOpen(false), { restore: false });
@@ -91,7 +96,7 @@ export default function CartDrawer() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   return (
-    <AnimatePresence onExitComplete={finishClose}>
+    <AnimatePresence onExitComplete={afterClose}>
       {open && (
         <>
           <motion.div key="scrim" data-testid="cart-scrim" aria-hidden="true" className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
@@ -121,12 +126,12 @@ export default function CartDrawer() {
 
             {items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-                <motion.div animate={{ rotate: [0, -8, 8, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 2.4 }}>
+                <div className="alitas-empty-chili">
                   <ChiliIcon hot className="h-24 w-24" />
-                </motion.div>
+                </div>
                 <p className="font-display text-4xl font-black uppercase italic">Ainda sem fogo?</p>
                 <p className="text-zinc-300">O teu pedido está vazio.</p>
-                <button type="button" className="btn-fire" onClick={() => { setOpen(false); setTimeout(() => scrollToId("menu"), 450); }}>
+                <button type="button" className="btn-fire" onClick={() => { returnToMenu.current=true; setOpen(false); }}>
                   Ver o menu
                 </button>
               </div>

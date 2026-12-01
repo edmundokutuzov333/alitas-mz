@@ -5,11 +5,11 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "fr
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.3 });
-  const left = useTransform(x, (v) => `${v * 100}%`);
+  const left = useTransform(x, (v) => v * window.innerWidth);
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px]">
       <motion.div className="h-full origin-left" style={{ scaleX: x, background: "linear-gradient(90deg,#E6261F,#FF5722,#FFD400)", boxShadow: "0 0 12px #FF5722" }} />
-      <motion.div className="absolute -top-[7px] h-4 w-4 -translate-x-1/2 rounded-full bg-alitas-yellow blur-[5px]" style={{ left }} />
+      <motion.div className="absolute -left-2 -top-[7px] h-4 w-4 rounded-full bg-alitas-yellow blur-[5px]" style={{ x:left }} />
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function EmberField() {
       for (const p of ps) {
         p.y -= p.v * (1 + boost) * dt;
         p.x += Math.sin(t / 900 + p.ph) * 0.3;
-        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.y < -10 || p.y > H + 10) { p.y = H + 10; p.x = Math.random() * W; }
         const a = 0.25 + 0.35 * Math.abs(Math.sin(t / 400 + p.ph));
         ctx.fillStyle = `rgba(255,${150 + ((p.ph * 20) | 0)},60,${a})`;
         ctx.beginPath();

@@ -8,10 +8,12 @@ export default function MobileDock() {
   const { count, cartActive, setOpen } = useCart();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const on = () => setShow(window.scrollY > window.innerHeight * 0.8);
+    let last;
+    const on = () => {const next=window.scrollY>window.innerHeight*0.8;if(next!==last){last=next;setShow(next);}};
     on();
     window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    window.addEventListener("resize", on, {passive:true});
+    return () => {window.removeEventListener("scroll", on);window.removeEventListener("resize", on);};
   }, []);
 
   return (

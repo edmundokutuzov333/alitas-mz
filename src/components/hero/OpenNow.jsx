@@ -6,7 +6,8 @@ import { scrollToId } from "@/lib/scroll";
 export function OpenNow() {
   const now = useMaputoNow();
   const open = STORES.filter((s) => storeStatus(s, now).state === "open");
-  const label = open.length ? `${open.length} ${open.length === 1 ? "loja aberta" : "lojas abertas"} agora` : "Lojas fechadas agora";
+  const unknown = STORES.some(s => storeStatus(s, now).state === "unknown");
+  const label = open.length ? `${open.length} ${open.length === 1 ? "loja aberta" : "lojas abertas"} agora` : unknown ? "Horários a confirmar" : "Lojas fechadas agora";
 
   return (
     <button

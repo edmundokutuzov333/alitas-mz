@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import * as sfx from "@/lib/sfx";
 
 function SparkBurst({ x, y, onDone }) {
@@ -31,6 +31,7 @@ function SparkBurst({ x, y, onDone }) {
 
 export function MagneticButton({ children, className = "", onClick, href, testid, strength = 0.3, ...rest }) {
   const ref = useRef(null);
+  const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 15, mass: 0.4 });
@@ -38,7 +39,7 @@ export function MagneticButton({ children, className = "", onClick, href, testid
   const [bursts, setBursts] = useState([]);
 
   const move = (e) => {
-    if (e.pointerType !== "mouse" || !ref.current) return;
+    if (reduce || e.pointerType !== "mouse" || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     x.set((e.clientX - r.left - r.width / 2) * strength);
     y.set((e.clientY - r.top - r.height / 2) * strength);
@@ -49,9 +50,9 @@ export function MagneticButton({ children, className = "", onClick, href, testid
   };
   const click = (e) => {
     const r = ref.current?.getBoundingClientRect();
-    if (r) {
+    if (r && !reduce) {
       const id = `${performance.now()}`;
-      setBursts((b) => [...b, { id, x: e.clientX - r.left || r.width / 2, y: e.clientY - r.top || r.height / 2 }]);
+      setBursts((b) => [...b.slice(-3), { id, x: e.clientX - r.left || r.width / 2, y: e.clientY - r.top || r.height / 2 }]);
     }
     sfx.spark();
     onClick?.(e);

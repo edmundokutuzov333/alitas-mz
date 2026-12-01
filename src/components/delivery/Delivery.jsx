@@ -72,7 +72,8 @@ export default function Delivery() {
   const rotateX = useTransform(p, [0, 0.5, 1], [-18, -6, -14]);
   const glow = useTransform(p, [0.2, 0.5, 0.8], [0.2, 0.75, 0.25]);
   const [active, setActive] = useState(0);
-  useMotionValueEvent(p, "change", (v) => setActive(Math.max(0, Math.min(STEPS.length - 1, Math.floor((v - 0.2) * STEPS.length * 1.7)))));
+  const previous = useRef(0);
+  useMotionValueEvent(p, "change", (v) => {const next=Math.max(0,Math.min(STEPS.length-1,Math.floor((v-0.2)*STEPS.length*1.7)));if(next!==previous.current){previous.current=next;setActive(next);}});
 
   return (
     <section ref={ref} className="relative overflow-hidden py-24 sm:py-32" id="delivery">

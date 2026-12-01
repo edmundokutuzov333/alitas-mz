@@ -5,7 +5,7 @@ import { RotatingBadge } from "@/components/fx/RotatingBadge";
 export function ChefCard({ sx, sy, ready }) {
   const rotateX = useTransform(sy, [-0.5, 0.5], [9, -9]);
   const rotateY = useTransform(sx, [-0.5, 0.5], [-13, 13]);
-  const glareX = useTransform(sx, [-0.5, 0.5], ["0%", "100%"]);
+  const glareX = useTransform(sx, [-0.5, 0.5], ["-50%", "250%"]);
 
   return (
     <motion.div
@@ -25,7 +25,7 @@ export function ChefCard({ sx, sy, ready }) {
         <div className="absolute inset-0 overflow-hidden rounded-[2rem] border-[3px] border-asphalt bg-[#5c5c5c] shadow-[0_40px_80px_-20px_rgba(0,0,0,.8)]">
           <img {...imageProps("/assets/chef-bags.jpg", HERO_SIZES)} fetchPriority="high" decoding="async" alt="Chef do Alitas, sorridente, com dois sacos amarelos de delivery Alitas" className="h-full w-full object-cover" />
           <div className="chef-spot absolute inset-0" aria-hidden="true" />
-          <motion.div aria-hidden="true" className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" style={{ left: glareX, x: "-50%" }} />
+          <motion.div aria-hidden="true" className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" style={{ left: 0, x: glareX }} />
         </div>
         <div className="absolute -left-3 top-8 -rotate-6 rounded-md bg-alitas-red px-4 py-2 font-display text-2xl font-black italic text-white shadow-[4px_4px_0_#0D0C0C] sm:-left-8" style={{ transform: "translateZ(90px) rotate(-6deg)" }}>
           DELIVERY ON
