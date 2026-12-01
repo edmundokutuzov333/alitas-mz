@@ -1,0 +1,49 @@
+name: Alitas launch readiness
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/launch-quality.yml
+      - tests/launch.test.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alitas-launch-readiness
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/alitas-browser" --no-save --package-lock=false playwright@1.56.1
+          node "$RUNNER_TEMP/alitas-browser/node_modules/playwright/cli.js" install --with-deps "${{ matrix.engine }}"
+      - run: node scripts/stress-preflight.mjs
+      - name: Cross-browser launch scenarios, five independent repetitions
+        env:
+          ALITAS_PLAYWRIGHT_DIR: ${{ runner.temp }}/alitas-browser
+          ALITAS_ENGINE: ${{ matrix.engine }}
+        run: |
+          mkdir -p launch-reports
+          status=0
+          for i in 1 2 3 4 5; do
+            node --test tests/launch.test.mjs > "launch-reports/run-$i.log" 2>&1 || status=1
+            cat "launch-reports/run-$i.log"
+          done
+          exit "$status"
+      - if: always() && !cancelled()
+        run: node scripts/stress-preflight.mjs --end
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: launch-${{ matrix.engine }}
+          path: launch-reports/
