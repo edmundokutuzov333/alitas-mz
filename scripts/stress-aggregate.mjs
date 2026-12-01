@@ -7,18 +7,19 @@ function walk(p){for(const e of fs.readdirSync(p,{withFileTypes:true})){const x=
 walk(root);
 const q=(a,p)=>{const x=a.filter(Number.isFinite).sort((a,b)=>a-b);return x.length?Math.round(x[Math.ceil(p*x.length)-1]*100)/100:null;};
 const summary={revision:process.env.GITHUB_SHA,regression:{},sessions:{},lighthouse:{},failures:[]};
+const expectedRegressionScenarios=13; // Includes brand artwork / mask integrity regression.
 const logs=all.filter(x=>/regression-\d+\.log$/.test(x));
 for(const log of logs){
  const text=fs.readFileSync(log,"utf8");
  const cases=[...text.matchAll(/^(ok|not ok) \d+ - (.+)$/gm)];
- if(cases.length!==12)summary.failures.push(log+": expected 12 tests, got "+cases.length);
+ if(cases.length!==expectedRegressionScenarios)summary.failures.push(log+": expected "+expectedRegressionScenarios+" tests, got "+cases.length);
  for(const [,state,name] of cases){
   const entry=summary.regression[name]??={passed:0,failed:0};
   if(state==="ok")entry.passed++;else {entry.failed++;summary.failures.push(log+": "+name);}
  }
 }
 if(logs.length!==50)summary.failures.push("Expected 50 independent regression runs, received "+logs.length);
-if(Object.keys(summary.regression).length!==12)summary.failures.push("Expected 12 distinct scenarios");
+if(Object.keys(summary.regression).length!==expectedRegressionScenarios)summary.failures.push("Expected "+expectedRegressionScenarios+" distinct scenarios");
 for(const [name,v] of Object.entries(summary.regression))if(v.passed!==50||v.failed!==0)summary.failures.push(name+": not 50/50");
 const sessions=all.filter(x=>x.endsWith("/session.json")).flatMap(x=>JSON.parse(fs.readFileSync(x)));
 for(const profile of ["mobile","desktop"]){
