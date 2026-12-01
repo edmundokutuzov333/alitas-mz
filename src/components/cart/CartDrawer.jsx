@@ -17,11 +17,11 @@ const field = "mt-1.5 w-full rounded-xl border border-white/15 bg-white/5 px-4 p
 
 function Step({ n, title, children }) {
   return (
-    <fieldset className="mt-7">
+    <fieldset className="alitas-order-step" data-testid={`cart-step-${n}`}>
       <legend className="font-display text-2xl font-black uppercase italic">
         <span className="text-alitas-yellow">{n}</span> {title}
       </legend>
-      <div className="mt-3">{children}</div>
+      <div className="alitas-order-step-content">{children}</div>
     </fieldset>
   );
 }
@@ -167,19 +167,19 @@ export default function CartDrawer() {
                     </motion.p>
                     {pending > 0 && <p className="text-xs text-zinc-400">+ {pending} item(s) com preço a confirmar pela loja</p>}
                   </div>
-                  <button type="button" onClick={clear} className="text-sm text-zinc-400 underline-offset-4 hover:text-alitas-red hover:underline">
+                  <button type="button" onClick={clear} className="alitas-order-clear text-sm text-zinc-400 underline-offset-4 hover:text-alitas-red hover:underline">
                     Esvaziar pedido
                   </button>
                 </div>
 
                 <Step n="01" title="Escolhe a loja">
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="alitas-store-options" data-testid="cart-store-options">
                     {STORES.map((s) => {
                       const st = storeStatus(s, now);
                       return (
-                        <button key={s.id} data-testid={`cart-store-${s.id}`} type="button" aria-pressed={s.id === storeId} onClick={() => setStoreId(s.id)} className={`rounded-xl border p-3 text-left transition-colors ${s.id === storeId ? "border-alitas-yellow bg-alitas-yellow/10" : "border-white/15 hover:border-white/40"}`}>
-                          <span className="block font-display text-lg font-extrabold uppercase italic leading-tight">{s.name}</span>
-                          <span className={`text-xs ${st.state === "open" ? "text-alitas-yellow" : "text-zinc-400"}`}>{st.label}</span>
+                        <button key={s.id} data-testid={`cart-store-${s.id}`} type="button" aria-pressed={s.id === storeId} onClick={() => setStoreId(s.id)} className="alitas-store-option">
+                          <span className="alitas-store-name font-display font-extrabold uppercase italic">{s.name}</span>
+                          <span className={`alitas-store-hours ${st.state === "open" ? "text-alitas-yellow" : "text-zinc-400"}`}>{st.label}</span>
                         </button>
                       );
                     })}
@@ -187,13 +187,13 @@ export default function CartDrawer() {
                 </Step>
 
                 <Step n="02" title="Como queres receber?">
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="alitas-mode-options" data-testid="cart-mode-options">
                     {[
                       { id: "delivery", label: "Entrega", Icon: Bike },
                       { id: "pickup", label: "Levantamento", Icon: Store },
                     ].map(({ id, label, Icon }) => (
-                      <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`flex items-center justify-center gap-2 rounded-xl border p-3 font-display text-lg font-extrabold uppercase italic ${mode === id ? "border-alitas-yellow bg-alitas-yellow text-asphalt" : "border-white/15"}`}>
-                        <Icon className="h-5 w-5" /> {label}
+                      <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className="alitas-mode-option font-display font-extrabold uppercase italic">
+                        <Icon aria-hidden="true" className="h-5 w-5" /> <span>{label}</span>
                       </button>
                     ))}
                   </div>

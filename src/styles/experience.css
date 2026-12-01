@@ -146,3 +146,27 @@ html { scroll-padding-top:88px; scroll-padding-bottom:24px; }
 .App [data-motion-offscreen] :is(.alitas-scroll-hint,.animate-ping),.App[data-overlay-active] main :is(.alitas-scroll-hint,.animate-ping),.App[data-document-hidden] :is(.alitas-scroll-hint,.animate-ping,.alitas-empty-chili) {animation-play-state:paused!important;}
 /* Retain the header's frosted look without animating the costly blur radius. */
 .App [data-testid="site-header"] {transition-property:background-color,border-color;}
+
+/* Checkout choices: scoped, unlayered rules deliberately override imported button reset.
+   Grid tracks respond to available drawer width, including zoom and narrow screens. */
+.alitas-order-drawer .alitas-order-step {min-inline-size:0; margin:28px 0 0; padding:0; border:0;}
+.alitas-order-drawer .alitas-order-step legend {max-inline-size:100%; padding:0; line-height:1.15;}
+.alitas-order-drawer .alitas-order-step-content {margin-top:14px; min-width:0;}
+.alitas-order-drawer :is(.alitas-store-options,.alitas-mode-options) {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:12px; align-items:stretch;}
+.alitas-order-drawer .alitas-store-option {box-sizing:border-box; appearance:none; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:7px; min-width:0; min-height:88px; padding:14px 15px; border:1px solid rgba(255,255,255,.16); border-radius:14px; background:#171515; color:#fff; text-align:left; transition:background-color .2s,border-color .2s; touch-action:manipulation;}
+.alitas-order-drawer .alitas-store-option[aria-pressed="true"] {border-color:#ffd400; background:rgba(255,212,0,.08);}
+.alitas-order-drawer .alitas-store-name {display:block; max-width:100%; font-size:1.125rem; line-height:1.15; overflow-wrap:anywhere;}
+.alitas-order-drawer .alitas-store-hours {display:block; max-width:100%; font-size:.8125rem; line-height:1.4; overflow-wrap:anywhere;}
+.alitas-order-drawer .alitas-mode-option {box-sizing:border-box; appearance:none; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; min-width:0; min-height:56px; padding:12px 10px; border:1px solid rgba(255,255,255,.16); border-radius:14px; background:#171515; color:#fff; font-size:1.125rem; line-height:1.1; text-align:center; transition:background-color .2s,border-color .2s,color .2s; touch-action:manipulation;}
+.alitas-order-drawer .alitas-mode-option[aria-pressed="true"] {border-color:#ffd400; background:#ffd400; color:#0d0c0c;}
+.alitas-order-drawer .alitas-mode-option svg {flex:0 0 20px; width:20px; height:20px;}
+.alitas-order-drawer .alitas-mode-option span {max-width:100%; overflow-wrap:anywhere;}
+.alitas-order-drawer .alitas-order-clear {min-height:44px; padding:8px 0; flex-shrink:0;}
+@media(hover:hover) { .alitas-order-drawer :is(.alitas-store-option,.alitas-mode-option):not([aria-pressed="true"]):hover {border-color:rgba(255,255,255,.55); background:#211f1f;} }
+@media(max-width:767px) {
+  .alitas-order-drawer .alitas-order-step {margin-top:24px;}
+  .alitas-order-drawer .alitas-order-step-content {margin-top:12px;}
+  .alitas-order-drawer :is(.alitas-store-options,.alitas-mode-options) {gap:10px;}
+  .alitas-order-drawer .alitas-store-option {min-height:84px; padding:12px;}
+  .alitas-order-drawer .alitas-mode-option {font-size:1rem;}
+}

@@ -37,6 +37,8 @@ for(const [width,height] of [[390,844],[1440,900]]){
    await page.getByTestId("menu-item-add-mexican-burger").click();
    await page.getByTestId("cart-drawer-trigger").click();
    await page.getByTestId("cart-qty-mexican-burger").waitFor();
+   const cards=await page.locator(".alitas-store-option,.alitas-mode-option").evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return {padding:Math.min(parseFloat(s.paddingTop),parseFloat(s.paddingLeft),parseFloat(s.paddingRight),parseFloat(s.paddingBottom)),height:el.getBoundingClientRect().height,overflow:el.scrollWidth-el.clientWidth};}));
+   assert.equal(cards.length,6);assert.ok(cards.every(c=>c.padding>=10&&c.height>=56&&c.overflow<=1),JSON.stringify(cards));
    await page.getByTestId("cart-store-alitas-jardim").click();
    await page.getByRole("button",{name:"Entrega",exact:true}).click();
    await page.getByLabel("Nome",{exact:true}).fill("Teste de lançamento");

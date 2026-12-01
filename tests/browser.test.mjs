@@ -199,6 +199,30 @@ for (const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]) {
       assert.match(await page.getByTestId("cart-subtotal").textContent(),/1[.\s]?350/);
       await page.getByRole("button",{name:"Menos Picanha Burger",exact:true}).click();
       await page.getByTestId("cart-item-picanha-burger").waitFor({state:"detached"});
+      // Measure actual computed padding and content geometry, not just clickability.
+      const options=await drawer.evaluate(el=>{
+        const read=selector=>Array.from(el.querySelectorAll(selector)).map(button=>{
+          const s=getComputedStyle(button),r=button.getBoundingClientRect();
+          const children=Array.from(button.children).map(child=>{const c=child.getBoundingClientRect();return {left:c.left-r.left,right:r.right-c.right,top:c.top-r.top,bottom:r.bottom-c.bottom};});
+          return {x:r.x,y:r.y,w:r.width,h:r.height,padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft].map(parseFloat),children,overflow:button.scrollWidth-button.clientWidth};
+        });
+        return {stores:read(".alitas-store-option"),modes:read(".alitas-mode-option")};
+      });
+      console.log("Checkout choice spacing",width,JSON.stringify(options));
+      assert.equal(options.stores.length,4);assert.equal(options.modes.length,2);
+      for(const item of [...options.stores,...options.modes]){
+        assert.ok(item.padding.every(n=>n>=10),JSON.stringify(item));
+        assert.ok(item.h>=56&&item.overflow<=1,JSON.stringify(item));
+        assert.ok(item.children.every(c=>c.left>=9&&c.right>=9&&c.top>=9&&c.bottom>=9),JSON.stringify(item));
+      }
+      for(const group of [options.stores,options.modes]){
+        for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
+          const a=group[i],b=group[j];
+          assert.ok(Math.abs(a.w-b.w)<1,JSON.stringify(group));
+          if(Math.abs(a.y-b.y)<1){assert.ok(b.x-a.x-a.w>=9&&Math.abs(a.h-b.h)<1,JSON.stringify(group));}
+          else {assert.ok(b.y-a.y-a.h>=9,JSON.stringify(group));}
+        }
+      }
       const store=page.getByTestId("cart-store-alitas-jardim");await assertClickable(store);await store.click();
       await page.getByRole("button",{name:"Levantamento",exact:true}).click();
       await page.getByLabel("Nome",{exact:true}).fill("Teste de layout");
