@@ -1,0 +1,199 @@
+{
+  "logo": {
+    "src": "/brand/logo.png",
+    "original": "newlogos/Logótipo principal Alitas.png",
+    "width": 1967,
+    "height": 799,
+    "bytes": 970090,
+    "sha256": "a38c79160b3eb7b5ade17910df7ce727e9f3f54f5e852d87a92975cff0de0a42",
+    "variants": [
+      {
+        "src": "/brand/logo-a38c79160b3e-120.webp",
+        "width": 120,
+        "height": 49,
+        "bytes": 7956,
+        "sha256": "11a5132a622cf08220f0c676d0e29857c46f417d0343a332d703e825d53950f3"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-160.webp",
+        "width": 160,
+        "height": 65,
+        "bytes": 11860,
+        "sha256": "fcfaac39ea8c1717f7f048fd530a373c7a5d3f4e202c7da31852489be764f193"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-240.webp",
+        "width": 240,
+        "height": 97,
+        "bytes": 21580,
+        "sha256": "53b35f8bc4fb30c8178656b69308e8e560281206fcb2934b6227cc7e8ef74b4c"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-320.webp",
+        "width": 320,
+        "height": 130,
+        "bytes": 33818,
+        "sha256": "560b139528d1ce0f101a9f9941ff233c950ff2d0dde41978e0b4022df0b5efae"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-480.webp",
+        "width": 480,
+        "height": 195,
+        "bytes": 64166,
+        "sha256": "40615012bae1eb2795b863ce4d6c11b3e5973a4475d3c2612bcce24c11740a74"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-640.webp",
+        "width": 640,
+        "height": 260,
+        "bytes": 106202,
+        "sha256": "68c26b5290f80b29158491a436852563f8a684fa6f829e26f400e64e81749813"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-960.webp",
+        "width": 960,
+        "height": 390,
+        "bytes": 206286,
+        "sha256": "f0c837b79ce98a62bb68b45407919f5bfcde70bebfae31dac89ae5ec7026a738"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-1280.webp",
+        "width": 1280,
+        "height": 520,
+        "bytes": 321596,
+        "sha256": "f074d31f2f06fc424012dd14302d2b1fdf47280c76bda676e165e1537c0c2483"
+      },
+      {
+        "src": "/brand/logo-a38c79160b3e-1600.webp",
+        "width": 1600,
+        "height": 650,
+        "bytes": 470368,
+        "sha256": "fc43f8878605c569f5af1452e3954a4ab096ec8027295f0955c06d4695899069"
+      }
+    ]
+  },
+  "halal": {
+    "src": "/brand/halal.png",
+    "original": "newlogos/Selo de certificação Halal.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1658040,
+    "sha256": "33608a9faf107dd9d4a1f91d8e6145af33ff5f1721800a7bd5094a1525071658",
+    "variants": [
+      {
+        "src": "/brand/halal-33608a9faf10-64.webp",
+        "width": 64,
+        "height": 64,
+        "bytes": 8736,
+        "sha256": "66b7517ea00b552027f76179d9a6913ef58d70806014dc291ce5a5f185d6f2c8"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 26094,
+        "sha256": "ed211ed589974aeb42805583737ccf89340fac36f96d519d3d59a7ec9f78eba3"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-224.webp",
+        "width": 224,
+        "height": 224,
+        "bytes": 60878,
+        "sha256": "f0c1cda3c074fc1080e6d4283abffce35417f9eaed4fcbe237b54290185aeac7"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-288.webp",
+        "width": 288,
+        "height": 288,
+        "bytes": 89884,
+        "sha256": "0f156389eddb2828c41c2719f7d04ed2f339c41c4276dc080cd16fa5e119247a"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-448.webp",
+        "width": 448,
+        "height": 448,
+        "bytes": 188146,
+        "sha256": "60643e097e60f5c828dcaa25f8f6e9b5d3d820f736e9a0d223edefa78d4ad399"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-576.webp",
+        "width": 576,
+        "height": 576,
+        "bytes": 287432,
+        "sha256": "e1f3dd8d5a565abf297a1aff4fcc40b48d35c6e121f33cdd001c64744d7beddf"
+      },
+      {
+        "src": "/brand/halal-33608a9faf10-864.webp",
+        "width": 864,
+        "height": 864,
+        "bytes": 584046,
+        "sha256": "dbbdcc63ea8336bb5a6b2228f7fed045ad6607c3b372bdd33385dd0797ba2082"
+      }
+    ]
+  },
+  "emblem": {
+    "src": "/brand/emblem.png",
+    "original": "newlogos/Favicon Alitas.png",
+    "width": 1498,
+    "height": 1050,
+    "bytes": 572262,
+    "sha256": "66e1cd2fd0a84497ad8a71f4dd818fac6314a606c7ee5b182098a6ed89615f18",
+    "variants": [
+      {
+        "src": "/brand/emblem-66e1cd2fd0a8-48.webp",
+        "width": 48,
+        "height": 34,
+        "bytes": 1690,
+        "sha256": "6efccda256a8d97173bbed91aa5018bc66e2c502d3016b3257c8ec2f07dbbcd0"
+      },
+      {
+        "src": "/brand/emblem-66e1cd2fd0a8-96.webp",
+        "width": 96,
+        "height": 67,
+        "bytes": 4350,
+        "sha256": "9871fa808cd49b05d6babcd8ab5706b65ea89a95680c18b031ff2caece20e8fc"
+      },
+      {
+        "src": "/brand/emblem-66e1cd2fd0a8-192.webp",
+        "width": 192,
+        "height": 135,
+        "bytes": 11964,
+        "sha256": "ae09f0bfd149a8f86f5699c557ab7eac0b151b44a2090bbb08c40ffad2e066bb"
+      },
+      {
+        "src": "/brand/emblem-66e1cd2fd0a8-384.webp",
+        "width": 384,
+        "height": 269,
+        "bytes": 35096,
+        "sha256": "dd2ade114a4241b3779beac9ef421ab35243faa24021a549716387009f09cd63"
+      },
+      {
+        "src": "/brand/emblem-66e1cd2fd0a8-640.webp",
+        "width": 640,
+        "height": 449,
+        "bytes": 81802,
+        "sha256": "bed9d103f88b25be1036c39508deb73fafd5230a8f522c19d575b7d519449db0"
+      }
+    ],
+    "icons": [
+      {
+        "src": "/brand/favicon-32.png",
+        "width": 32,
+        "height": 32,
+        "sha256": "b3d499d771df5ca1f5bc0fd77df5d13e4e79bb640150f58493a36edaeb04bc8e"
+      },
+      {
+        "src": "/brand/favicon-48.png",
+        "width": 48,
+        "height": 48,
+        "sha256": "9bdab51169eb3e088e63d610e85bf7968ab921bdb85b50809bd2282cff080577"
+      },
+      {
+        "src": "/brand/favicon-180.png",
+        "width": 180,
+        "height": 180,
+        "sha256": "7998b7990a3fc5f43915f256aa0d871a25651ade4ea931de55cd239cf4e625f9"
+      }
+    ]
+  }
+}
