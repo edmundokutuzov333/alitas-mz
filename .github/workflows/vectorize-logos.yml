@@ -1,0 +1,33 @@
+name: Alitas logo vectorization
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/vectorize-logos.py
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  trace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow==11.3.0 vtracer==0.6.11 cairosvg==2.8.2
+      - run: python scripts/vectorize-logos.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vector-comparisons
+          path: vector-reports/
+      - name: Commit verified vector files
+        run: |
+          git add public/vectors src/data/vector-images.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Generate true vector logo paths from original artwork'
+          git push origin HEAD:main

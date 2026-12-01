@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Trace original brand artwork into real SVG paths, with quantitative render comparison."""
+from pathlib import Path
+import json, io, math, gzip, hashlib, xml.etree.ElementTree as ET
+from PIL import Image, ImageChops, ImageStat, ImageDraw
+import vtracer, cairosvg
+ROOT=Path(__file__).resolve().parents[1]
+PUBLIC=ROOT/"public"
+OUT=PUBLIC/"vectors"
+OUT.mkdir(exist_ok=True)
+REPORT=ROOT/"vector-reports"
+REPORT.mkdir(exist_ok=True)
+SOURCES={"logo":"assets/logo.png","halal":"assets/halal.png","favicon":"favicon.png","star-emblem":"site-assets/40b701737a254a37-18b798f36d3d777f5b6b18d86206a680.png"}
+# Stacked contours retain small lettering, color boundaries and original gradients
+# as nested vector regions. No substitute typefaces or raster embeds.
+OPTIONS=[
+ (4,16,4,4),(5,12,4,4),(6,8,3,3),(7,6,2,3),(8,4,1,2),
+ (6,16,4,4),(7,12,3,3),(8,8,2,3)
+]
+def compare(a,b):
+    vals=[]
+    for bg in ["#0d0c0c","#ffffff"]:
+        x=Image.new("RGBA",a.size,bg); x.alpha_composite(a)
+        y=Image.new("RGBA",b.size,bg); y.alpha_composite(b)
+        rms=ImageStat.Stat(ImageChops.difference(x.convert("RGB"),y.convert("RGB"))).rms
+        mse=sum(r*r for r in rms)/3
+        vals.append(99 if mse==0 else 20*math.log10(255/math.sqrt(mse)))
+    return min(vals)
+def render(svg,w,h):
+    return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg,output_width=w,output_height=h))).convert("RGBA")
+manifest={}
+for name,relative in SOURCES.items():
+    source=PUBLIC/relative
+    original=Image.open(source).convert("RGBA")
+    w,h=original.size
+    widths=sorted(set([min(w,160),min(w,320),min(w,640),min(w,960)]))
+    # Include exact original aspect and all relevant display scales.
+    targets=[(ww,max(1,round(ww*h/w))) for ww in widths]
+    candidates=[]
+    # vtracer consumes the original pixels; no generative model involved.
+    for precision,difference,speckle,length in OPTIONS:
+        try:
+            svg=vtracer.convert_image_to_svg_py(str(source),colormode="color",hierarchical="stacked",mode="spline",filter_speckle=speckle,color_precision=precision,layer_difference=difference,corner_threshold=60,length_threshold=length,max_iterations=10,splice_threshold=45,path_precision=3)
+            data=svg.encode()
+            root=ET.fromstring(data)
+            assert root.tag.endswith("svg")
+            assert not any(x.tag.split("}")[-1] in {"image","text","foreignObject","script"} for x in root.iter())
+            root.set("viewBox",f"0 0 {w} {h}")
+            root.set("width",str(w)); root.set("height",str(h))
+            ET.register_namespace("","http://www.w3.org/2000/svg")
+            data=ET.tostring(root,encoding="utf-8")
+            scores=[compare(original.resize((ww,hh),Image.Resampling.LANCZOS),render(data,ww,hh)) for ww,hh in targets]
+            compressed=len(gzip.compress(data))
+            score=min(scores)
+            record={"precision":precision,"difference":difference,"speckle":speckle,"length":length,"bytes":len(data),"gzip":compressed,"psnr":[round(x,2) for x in scores],"min":round(score,2),"paths":sum(x.tag.endswith("path") for x in root.iter())}
+            print(name, json.dumps(record),flush=True)
+            candidates.append((record,data))
+        except Exception as exc:
+            print(name,"candidate error",str(exc),flush=True)
+    assert candidates, name
+    # Avoid unusually large path sets; use highest fidelity within the budget,
+    # not merely the smallest file. If none pass, preserve source and fail.
+    eligible=[(r,d) for r,d in candidates if r["gzip"]<=220000 and r["bytes"]<=1000000 and r["min"]>=24 and r["paths"]>0]
+    if not eligible:
+        raise RuntimeError(name+" no candidate meets fidelity/size gates")
+    peak=max(r["min"] for r,d in eligible)
+    chosen,data=min([(r,d) for r,d in eligible if r["min"]>=peak-.45],key=lambda x:x[0]["gzip"])
+    output=OUT/(name+".svg");output.write_bytes(data)
+    manifest["/"+relative]={"src":"/vectors/"+output.name,"width":w,"height":h,"source_sha256":hashlib.sha256(source.read_bytes()).hexdigest(),"source_bytes":source.stat().st_size,**chosen}
+    ww=min(w,960);hh=max(1,round(ww*h/w))
+    a=original.resize((ww,hh),Image.Resampling.LANCZOS);b=render(data,ww,hh)
+    canvas=Image.new("RGB",(ww*2+30,hh+46),"#202020");draw=ImageDraw.Draw(canvas)
+    draw.text((10,10),"ORIGINAL",fill="white");draw.text((ww+20,10),"VECTOR SVG",fill="white")
+    canvas.paste(a,(10,35),a);canvas.paste(b,(ww+20,35),b)
+    canvas.save(REPORT/(name+"-comparison.png"))
+    print("SELECTED",name,json.dumps(chosen),flush=True)
+(ROOT/"src/data/vector-images.json").write_text(json.dumps(manifest,indent=2)+"\n")
+(REPORT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
